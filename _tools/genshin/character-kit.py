@@ -6,7 +6,7 @@
 #   python _tools/genshin/character-kit.py check [slugs]      checks builds + pages: names, shape, weapon sources against the wiki, leftover tags, chips, overflow
 #
 # `check` needs python _tools/serve.py running for its phone overflow test. Set PYTHONIOENCODING=utf-8 on Windows.
-import datetime, json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import datetime, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -192,7 +192,7 @@ const res=[];const S=%s;S.forEach((s,i)=>{const f=document.createElement('iframe
 f.src='/genshin-impact/characters/'+s;f.style.cssText='width:375px;height:800px;border:0';document.body.appendChild(f);
 f.onload=()=>setTimeout(()=>{const d=f.contentWindow.document;res[i]=s+':'+d.documentElement.scrollWidth+':'+f.contentWindow.innerWidth;document.title=res.join(' ')},5000)});
 </script></body></html>""" % json.dumps(slugs[i : i + 7]), encoding='utf-8')
-            r = subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=E:\\claude-tmp\\chrome-prof', '--virtual-time-budget=20000', '--window-size=1600,1000', '--dump-dom', 'http://localhost:8765/_probe.html'], capture_output=True, timeout=180)
+            r = subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + os.path.join(tempfile.gettempdir(), 'character-kit-chrome'), '--virtual-time-budget=20000', '--window-size=1600,1000', '--dump-dom', 'http://localhost:8765/_probe.html'], capture_output=True, timeout=180)
             m = re.search(r'<title>(.*?)</title>', r.stdout.decode('utf-8', 'ignore'))
             for part in (m.group(1).split() if m else []):
                 s, w, inner = part.split(':')

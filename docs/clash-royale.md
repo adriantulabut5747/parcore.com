@@ -60,7 +60,74 @@ uppercase (cr.css TITLES). Lobby hero copy is vertically centred on desktop. **N
 the fan kit (`NAV` in cr-assets.py -> `images/clash-royale/nav/*.webp`, 96px; lobby = King tower, meta = battle swords, decks =
 cards tab, cards = Book of Cards, players = friends, leaderboard = Path of Legends, river race = clan wars, tools = Builder's
 Workshop, deck builder = golden elixir, upgrade = wild card, for you = star level); game-nav.json `img` (tabs) / `icon`
-(pages). **Deck Builder perf:** the card pool is drawn once and filters / taps only flip `hidden` / `aria-pressed` (never
+(pages). **Lobby v2 (Nov 13 2026, Adrian: "make it belong to the other pages", professional + clean; to QC):** the hero hugs its
+content like /coc/ (no 100svh floor; 104px top pad because `.coc-main` starts under the fixed 64px bars), **every hero face is
+Orbitron** (`.crh *` = 'Orbitron Title'; the one line of copy is Sora, never Oxanium), the fact tray (Battles / Decks / Top
+rating / Updated) is **gone** (Adrian: "AI slop" tags; the battle count lives in the copy, the date in the kicker), the left
+column is centred vertically and carries the Steal console, the throne art fills the right with the crown clear. /coc/'s
+title finish (silver sheen + breathing red line, pulsing kicker dots). Order now: hero, **Every page** (moved up; live pages
+= cards, "soon" = one quiet line, Golden Knight render dropped), Crown decks (cleaned: no art behind the name, no crown icons,
+win rate beside the name, "games · elixir" line, pen beside Copy deck), **Win conditions** (a bar graph, Adrian: "more
+technical": the 8 most played by share of the listed decks' games, most played first so the peak bar (brightest) is on the
+left, y axis + gridlines every 2 / 5 / 10 %, win rate under each bar; decks without one = `hasWin: false` from `CR.name`,
+skipped), The Card Wall (unchanged, Adrian loves it), FAQ. **The Royal Court and its replacement Champions' cards are both
+cut** (Adrian: "useless, not discoverable"); the lobby no longer reads cr-top.json. **Every section talks through a Golden
+Knight bubble** (no plain `.ct-sub` lines), and every line about the data says its window + how long ago (`[data-when]`,
+filled by `when()` in cr-lobby.js from the file's from / to: " on Oct 29–30 (2 weeks ago)", calendar weeks starting Monday).
+`lobby/court.webp` and `knight/full.webp` are unused by the lobby now.
+**Cards `/clash-royale/cards` (Nov 13 2026, to QC):** `cards.html` + `cr-cards.css/.js` (on cr.css + cr-decks.css: the
+finder console `.crd-find`, `.crd-st` chips, `.crd-cost` drops). game-nav.json Cards is live (no sidebar / search entry,
+like Decks). Order: banner, **Every card** = finder (search `?q=` + a **Filters** key that unfolds Sort
+`?sort=usage|wr|name` (Cheapest = the default), Rarity `?rarity=`, Type `?type=troop|building|spell|evo|hero`, Elixir `?elixir=1..7`, 7 = 7+) +
+a Grid / Table switch (`?view=table`; table heads sort too). Tile = art in a mat, name + usage rank, Usage | Win rate; the
+verdict (Decks' 95% rule, `MIN` = 100 games, fewer = grey) is the win rate's colour only. **Usage
+vs win rate** = a scatter of every card with 100+ games (square-root x so the rare cards spread out, fixed domain so
+filters never rescale), split at 50% and the average card's usage, corner words Hidden gems / Meta staples / Off-meta /
+Overplayed; it follows the finder's filters. (Close cousin of the meta map cut from Decks on Oct 31: own section, easy to
+drop.) Then How it's counted. **The card panel** = one `<dialog>` (`?card=<id>`, its own history
+entry so Back closes it; phones = a bottom sheet): usage rank, Win rate (verdict + 95% range) / Usage ("about 1 in N
+decks") / Games, How it's played (normal / evo / hero split bar, from `evoGames` / `heroGames`), Played most with (top 8
+partners across the listed decks that run it), Its top decks (3 most played, Copy deck + pen), the red Every deck with
+it (`decks?with=`) + Build with it (`deck-builder?deck=<id>&slots=<form>`); ← / → step through the grid's order.
+**Leaderboard `/clash-royale/leaderboard` (Nov 14 2026, to QC):** `leaderboard.html` + `cr-board.css/.js` (on cr.css +
+cr-decks.css: `.crd-find`, `.crd-st`, `.crd-pc` picker, `.crd-chip`, `.crd-card` hand). game-nav.json Leaderboard is live.
+Data = **`cr-top.json`, now the whole top 1,000** (cr-meta.mjs; was the lobby's top 10, which no page read since the Court
+was cut): rank, tag, name, elo, `level`, clan + `clanTag`, newest ranked deck + tower, ranked `games` / `wins` (draws out),
+`form` (W/L of the newest 10 decided ranked games, newest first), `climb` (elo now minus `startingTrophies` of the oldest
+ranked game in the log, over `span` ranked games), `seen` (newest ranked game). All from the logs the crawl already reads:
+no extra calls. Every new field is optional in the page (the Oct 30 file has none of them: the Form column hides itself,
+Climbing / Best record sorts hide, The climb + Clans need 100+ players). Order: banner v2, **The ladder** (finder: search
+name / clan / #tag `?q=`, Filters = Sort `?sort=climb|record` (record = 5+ games) + "Plays" card picker `?with=<id>,<id>` with
+per-card player counts; chips in the foot for `?clan=`, `?deck=<CR.key>`, `?elo=lo-hi`; 50 rows a page `?page=`; row = rank
+(crown on 1-3) | name + clan (tap = that clan) | form (win up / loss down from a midline) | rating + climb | last deck as 8
+thumbnails; a row opens its **drawer** `?player=<tag>`: the hand, deck name (CR.name) + evo/hero + avg + tower, "In our
+data" = that exact deck's win rate on the Decks list (or "not listed"), "N others played this exact deck" (= `?deck=`),
+record / climb / last ranked game / King level, red Copy deck + pen + Copy tag), **The climb** (players per 10 or 20 rating,
+dashed start lines for No. 1 / top 10 / 100 / 1,000; a bar = `?elo=`), **Clans at the top** (9 clans with the most players:
+count, best rank, average rating, a dot per member along #1 → #last; tap = `?clan=`), How it's counted. No FAQ / feedback.
+Country boards + player search by tag still need the CR Worker.
+**Nov 13 2026 round 2 (Adrian):** (1) **Banner v2** on Decks / Cards / Deck Builder (cr.css "BANNER v2"): shorter, no
+fan-kit art, no Golden Knight well, no fact strip; kicker spans (Clash Royale · what the data is · `#cbWhen` "Updated
+<day>") + title + one Sora line that says what the page is for (battle count `#cbBattles` in the line, like the lobby).
+The Builder's avg elixir + 4-card cycle moved beside its Elixir curve (`.crb-curve-head`), its warnings ("deck is full",
+"slots taken") show in `#crbVar` under the deck name. (2) Cards: no usage meters (tile or table) and no green / red top
+edges on the tiles or table rows (Adrian hates both); the sort + filter rows are folded behind the Filters key (red count =
+filters on); Cheapest is the default sort. (3) The elixir drop's number = **Luckiest Guy** (`.crd-cost`, `.crc-drop`),
+loaded with only the digits (`&text=0123456789?+`) on every CR page; Supercell's font is licensed and Lilita One is
+banned, so this is the nearest free face. (4) **No FAQ and no Ask the Golden Knight / feedback box on any CR page**
+(removed from the lobby, Decks, Cards; the `.crq` / `.qa-*` CSS is gone from cr.css). Adrian: never add these to future
+pages, on any game. (5) Decks: deck names 26px on desktop (were 21px, "so small"), the card bar = like | Copy deck |
+share across the box (44px keys, Copy deck in the 10.5px `.cr-key` type), split off by a hairline on a narrow deck.
+**Round 3 (Nov 13 2026, Adrian; cr-decks.css "ROUND 3"):** the finder search is 46px with 14px type (was 56 / 15.5;
+`.crd-find .lb-search` + the Builder's `.crb-find`), keys beside it 46px. **Decks' filters fold behind a Filters key** too
+(`#crdFilters`: Sort, Playstyle, Cards = the card picker with a one-line note instead of the Knight's bubble; red count =
+cards + playstyle on); on both pages the foot (chips, count, Reset) shows only while something narrows the list. Phones:
+search fills the row, Filters is an icon key; on Cards the Grid / Table pair becomes one tick key (`#crcVT`, on = table)
+and the table drops its # column. **Deck rail:** a deck 360px+ wide (content box; phones ~340 keep the foot strip) stands
+tower + avg + cycle in a 78px column on the mat's right; at 360-539px the win rate + Games / Wins / Usage sit in one row.
+Cards' sheet (phones): pull it down to close, from its head or once its content is at the top (GI.sheetDrag's rules,
+copied into cr-cards.js).
+**Deck Builder perf:** the card pool is drawn once and filters / taps only flip `hidden` / `aria-pressed` (never
 rebuild it with innerHTML); common cards skip the 5-drop-shadow rarity chain; `.coc-main`'s background layers are all
 `local` (a `scroll` layer made Chrome repaint the whole page on every scroll frame). Don't run prettier over the cr- files:
 they aren't prettier-formatted and it rewrites hundreds of lines.

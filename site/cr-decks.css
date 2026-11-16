@@ -239,7 +239,7 @@
 .crd-name {
   margin: 0;
   overflow: hidden;
-  font: 900 21px/1.15 'Orbitron Title', 'Oxanium', sans-serif;
+  font: 900 26px/1.1 'Orbitron Title', 'Oxanium', sans-serif; /* Nov 13 2026 (Adrian): was 21px, "so small"; phones keep 19px */
   letter-spacing: 0.01em;
   color: #fff;
   white-space: nowrap;
@@ -247,9 +247,9 @@
   text-shadow: 0 0 1px #000, 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000, 0 2px 0 #000;
 }
 .crd-var {
-  margin: 3px 0 0;
+  margin: 5px 0 0;
   overflow: hidden;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #8d8f95;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -358,7 +358,10 @@
   padding-top: 9%;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.4' cy='.62' r='.6'%3E%3Cstop offset='0' stop-color='%23ffb6f8'/%3E%3Cstop offset='.5' stop-color='%23d34ed8'/%3E%3Cstop offset='1' stop-color='%237a1c84'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M12 1.5S2.2 13.2 2.2 19.6a9.8 9.8 0 0 0 19.6 0C21.8 13.2 12 1.5 12 1.5z' fill='url(%23g)' stroke='%23240629' stroke-width='2'/%3E%3Cellipse cx='8.6' cy='16' rx='2' ry='3.2' fill='%23fff' opacity='.45'/%3E%3C/svg%3E") center / contain no-repeat;
   color: #fff;
-  font: 900 clamp(11px, 4.6cqi, 19px)/1 'Orbitron Title', 'Oxanium', sans-serif;
+  /* the number: Luckiest Guy (Nov 13 2026, Adrian: "closer to the Clash Royale vibe"; Supercell's own font is licensed and
+     Lilita One is banned, so this is the nearest free face; each CR page loads it with only the digits) */
+  font: 400 clamp(11px, 4.6cqi, 19px)/1 'Luckiest Guy', 'Orbitron Title', sans-serif;
+  letter-spacing: 0.02em;
   text-shadow: 0 0 1px #240629, 1px 1px 0 #240629, -1px 1px 0 #240629, 1px -1px 0 #240629, -1px -1px 0 #240629;
   pointer-events: none;
 }
@@ -512,10 +515,9 @@
 /* ---- the card bar: the CoC army cards' keys (flame like, grey Copy deck, share) ---- */
 .crd-bar {
   display: grid;
-  grid-template-columns: 68px auto 68px;
-  justify-content: center;
+  grid-template-columns: 44px minmax(0, 1fr) 44px; /* Nov 13 2026: like | Copy deck | share across the box (was a 68 / 170 / 68 cluster) */
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 .crd-key {
   display: inline-flex;
@@ -523,14 +525,14 @@
   justify-content: center;
   gap: 7px;
   width: 100%;
-  height: 40px;
+  height: 38px;
   padding: 0 8px;
   border: 2px solid var(--lb-edge);
   border-radius: var(--lb-r);
   background: var(--lb-raise);
   box-shadow: var(--lb-btn);
   color: #e6e8ec;
-  font: 700 13px/1 'Oxanium', sans-serif;
+  font: 700 12px/1 'Oxanium', sans-serif;
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -550,21 +552,19 @@
   outline-offset: 2px;
 }
 .crd-copy {
-  min-width: 170px;
-  padding: 0 24px;
-  font-size: 12.5px;
-  letter-spacing: 0.7px;
+  min-width: 0;
+  padding: 0 14px;
+  font-size: 10.5px; /* the .cr-key size (Nov 13 2026, was 12.5px) */
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 /* wide deck: the bar fits the 200px corner beside the hand (after the rules above, so it wins) */
-@container deck (min-width: 540px) {
+/* narrow deck: the bar is its own row under the numbers, split off by a hairline */
+@container deck (max-width: 539px) {
   .crd-bar {
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
-  }
-  .crd-copy {
-    min-width: 0;
-    padding: 0 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
   }
 }
 .crd-like:disabled {
@@ -579,8 +579,8 @@
 .crd-flame,
 .crd-ico {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.9;
@@ -954,5 +954,157 @@ html body .crd-find .crd-styles {
   .crd-search,
   .crd-find-top > .cr-key {
     flex: 1 0 100%;
+  }
+}
+
+/* ============================================================
+   ROUND 3 (Nov 13 2026, Adrian): the search "feels so big"; the filters fold behind a Filters key (like the Cards page);
+   a deck "tall feels unprofessional", so its tower + avg + cycle move into a rail on the mat's right.
+   ============================================================ */
+
+/* ---- the finder's search: 46px (was 56) with 14px type; the keys beside it match. Cards + Decks share it. ---- */
+.crd-find .lb-search,
+.crb-find.lb-search {
+  padding: 3px 3px 3px 14px;
+}
+.crd-find .lb-search-input,
+.crb-find .lb-search-input {
+  font-size: 14px;
+}
+.crd-find .lb-search-btn,
+.crb-find .lb-search-btn {
+  width: 36px;
+  height: 36px;
+}
+.crd-find .lb-search-btn svg,
+.crb-find .lb-search-btn svg {
+  width: 15px;
+  height: 15px;
+}
+html body .crd-find-top > .cr-key {
+  height: 46px;
+  min-height: 46px;
+}
+.crd-filters {
+  display: grid;
+  gap: 12px;
+}
+.crd-filters[hidden],
+.crd-find-foot[hidden] {
+  display: none;
+}
+.crd-fbtn[aria-expanded='true'] {
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.crd-find-row--pick {
+  align-items: start;
+}
+.crd-find-row--pick > .crd-find-l {
+  padding-top: 4px;
+}
+.crd-pick-note {
+  margin: 0 0 8px;
+  color: #8d8f95;
+  font: 400 12.5px/1.5 'Sora', sans-serif;
+}
+.crd-find .crd-pick-grid {
+  max-height: 260px;
+}
+/* phones: the search takes the row, the keys shrink to icons (their words stay for screen readers) */
+@media (max-width: 520px) {
+  html body .crd-find-top {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  html body .crd-find .crd-search {
+    flex: 1 1 auto;
+  }
+  html body .crd-find-top > .cr-key {
+    flex: none;
+    min-width: 46px;
+    padding: 0 12px;
+    gap: 6px;
+  }
+  .crd-fbtn-t,
+  .crc-fbtn-t {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .crd-find .lb-search {
+    padding-left: 12px;
+  }
+  .crd-find .lb-search-btn {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* ---- the deck's rail: on a deck 360px+ wide (content box; a phone's is ~340), tower + avg + cycle (+ the phone win-rate key) stand in a column on the
+   mat's right instead of a strip along its foot, so the box is ~40px shorter. Smaller decks (phones) keep the strip. ---- */
+@container deck (min-width: 360px) {
+  .crd-hand {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 78px;
+    padding: 8px 0 6px 10px;
+  }
+  .crd-cards {
+    align-self: center;
+  }
+  .crd-foot {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 14px;
+    margin: -8px 0 -6px 10px;
+    padding: 12px 6px;
+    border-top: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 0 var(--lb-r) var(--lb-r) 0;
+  }
+  .crd-tower {
+    flex-direction: column;
+    gap: 5px;
+    margin: 0;
+    overflow: visible;
+    font-size: 10px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+  .crd-tower img {
+    width: 28px;
+  }
+  .crd-fact {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .crd-stats-key {
+    justify-content: center;
+    padding: 0 4px 0 8px;
+  }
+}
+/* a mid-size deck (desktop's two a row): the win rate + Games / Wins / Usage in one row instead of two stacks */
+@container deck (min-width: 360px) and (max-width: 539px) {
+  .crd-stats {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+  .crd-wr {
+    grid-template-columns: auto;
+  }
+  .crd-rows {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .crd-rows div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
   }
 }

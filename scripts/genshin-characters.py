@@ -161,7 +161,8 @@ def build_page(c, d, fet, ctx):
     cons = [x for _, x in sorted(d['constellation'].items(), key=lambda kv: int(kv[0]))]
     boosted = {}  # talent name -> constellation number that adds 3 levels (C3 / C5)
     for i, x in enumerate(cons):
-        m = re.search(r'Increases the Level of (.*?)\s+by 3', x['description']) or re.search(r'^(.*?)\s+increases by 3 Levels', x['description'])  # Linnea's C5 words it the second way
+        m = (re.search(r'Increases the Level of (.*?)\s+by 3', x['description']) or re.search(r'^(.*?)\s+increases by 3 Levels', x['description'])  # Linnea's C5 words it the second way
+             or re.search(r'^Increases (Elemental (?:Skill|Burst) .*?)\s+Level by 3', x['description']))  # Varka's: "Increases Elemental Skill X Level by 3"
         if m:  # the name sits in {LINK#..} and <color> in either order; talents can add a prefix their own name doesn't have (Normal Attack, and Elemental Skill / Burst since Nod-Krai)
             boosted[re.sub(r'^(the )?(Normal Attack: |Elemental Skill |Elemental Burst )', '', re.sub(r'\{[^}]*\}|<[^>]*>', '', m.group(1))).strip()] = i + 1
     t0 = [t for t in tal if t['type'] == 0]

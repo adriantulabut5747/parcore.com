@@ -99,7 +99,8 @@ window.CR = (() => {
         .sort((a, b) => RANK[b.rarity] - RANK[a.rarity] || (b.elixir ?? 0) - (a.elixir ?? 0))[0];
       return p ? short(p.name) : '';
     };
-    const out = (n, style) => ({ name: n.trim(), style, wincon: wc ? cs.find((c) => c.name === w).id : cs[0]?.id });
+    // hasWin = the deck has a real win condition (false = "X Control", whose wincon is just its first card)
+    const out = (n, style) => ({ name: n.trim(), style, wincon: wc ? cs.find((c) => c.name === w).id : cs[0]?.id, hasWin: !!wc });
     if (!wc) return out(partner() + ' Control', 'control');
     const bridge = ['Battle Ram', 'Bandit', 'Royal Ghost', 'Prince', 'Dark Prince'].some(has);
     if (w === 'Lava Hound') return out(has('Balloon') ? 'LavaLoon' : 'Lava Hound', 'beatdown');

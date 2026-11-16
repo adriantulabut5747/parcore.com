@@ -20,6 +20,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@200..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/11layout.css?v=20261112sb">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/coc-villager.css?v=20261101ed">
+<link rel="stylesheet" href="/codm-lobby.css?v=20261114cl">
 
 
 <style>
@@ -885,7 +888,8 @@ a.li-door:hover .li-door-well img{ opacity:1; transform:translateX(4%) scale(1.0
   const widget = document.getElementById('bp-widget');
   let ev;
   try {
-    const html = await (await fetch('https://ggseason.com/codmobile/')).text();
+    // shared with codm-lobby.js (This season, Field Kit), so the page reads ggseason once
+    const html = await (window.codmGGS = fetch('https://ggseason.com/codmobile/').then(r => r.text()));
     const doc = new DOMParser().parseFromString(html, 'text/html');
     for (const el of doc.querySelectorAll('script[type="application/ld+json"]')) {
       try { const j = JSON.parse(el.textContent); if (j['@type'] === 'Event') { ev = j; break; } } catch (e) {}
@@ -926,613 +930,15 @@ a.li-door:hover .li-door-well img{ opacity:1; transform:translateX(4%) scale(1.0
 })();
 </script>
 
-<!-- POPULAR GUIDES: removed Oct 29 2026 with the Guides tab (Adrian): no CODM article exists yet. Its
-     red V background moved to The Armory below; the shared .pg-* styles that follow stay. -->
-
-<style>
-/* Shared by every section under the hero: Popular Guides, The Armory (its own <style> adds
-   .pg-name/.pg-text/.pg-grid--two/--row), World Championship and Official Videos.
-   .pg = a full-width band; its side padding = the hero's (.li), so every box lines up with the
-   battle pass card on the left and the title panel on the right (Oct 29 2026). */
-.pg{ flex:0 0 auto; position:relative; isolation:isolate; padding:64px clamp(24px,8.5vw,168px) 0; scroll-margin-top:90px; }
-.pg:last-of-type{ padding-bottom:96px; }
-@media (max-width:1500px) and (min-width:971px){ .pg{ padding-left:clamp(24px,6.5vw,96px); padding-right:clamp(24px,6.5vw,96px); } }
-/* the red V (moved here from the World Championship box, Oct 22 2026): stretched across the
-   band like it was there, darkened, and masked out at the top and bottom so it melts into the
-   hero above and the Armory below -- no edge anywhere. */
-.pg--bg{ padding-top:96px; padding-bottom:64px; }
-.pg--bg::before{
-  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:url('/minecrafticons/vred.jpg') center / 100% 100% no-repeat;
-  filter:brightness(.45) saturate(1.05);
-  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 28%, #000 66%, transparent 100%);
-          mask-image:linear-gradient(to bottom, transparent 0%, #000 28%, #000 66%, transparent 100%);
-}
-/* box = the briefing board: raised box over a faint tactical grid, a red tab on its top edge */
-.pg-box{
-  position:relative; margin:0 auto; padding:22px 22px 24px;
-  border:2px solid var(--lb-edge); border-radius:var(--lb-r); box-shadow:var(--lb-shadow);
-  background:
-    radial-gradient(ellipse 60% 80% at 0% 0%, rgba(194,59,59,.07), transparent 60%),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 32px),
-    repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 1px, transparent 1px 32px),
-    var(--lb-box);
-}
-.pg-box::before{ content:""; position:absolute; top:-2px; left:22px; width:72px; height:3px; border-radius:0 0 2px 2px; background:var(--lb-red); }
-.pg-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px 24px; flex-wrap:wrap; margin-bottom:18px; }
-/* same Orbitron title as The Armory */
-.pg-title{
-  margin:0; /* font: 11layout.css TOURNEY TITLES */
-  font-size:clamp(36px,calc(3.6vw + 2px),54px); line-height:.9; letter-spacing:.01em; text-transform:uppercase; color:#f2f3f5;
-}
-.pg-sub{ margin:8px 0 0; max-width:46ch; font-size:14px; line-height:1.55; color:#9b9a96; }
-.pg-status{
-  display:inline-flex; align-items:center; gap:8px; padding:7px 11px;
-  border-radius:var(--lb-r); background:var(--lb-well); box-shadow:var(--lb-ring-well);
-  font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#8d8f95;
-}
-.pg-status[hidden]{ display:none; }
-.pg-status i{ width:7px; height:7px; border-radius:50%; background:var(--lb-red-text); animation:pgBlink 1.6s steps(2, jump-none) infinite; }
-/* a header key (grey raised, like the hero's store keys): Official Videos' channel link */
-.pg-key{
-  display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 14px; color:#e6e8ec; text-decoration:none;
-  border:2px solid var(--lb-edge); border-radius:var(--lb-r); background:var(--lb-raise); box-shadow:var(--lb-btn);
-  font-family:'Orbitron', sans-serif; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
-  transition:background-color .15s ease, transform .1s ease;
-}
-.pg-key:hover{ background:var(--lb-raise-hover); color:#fff; }
-.pg-key:active{ transform:translateY(1px); }
-.pg-key svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
-
-/* one lead card on the left, three stacked on the right */
-.pg-grid{ display:grid; grid-template-columns:1.55fr 1fr; grid-template-rows:repeat(3, minmax(124px, auto)); gap:12px; }
-.pg-card--lead{ grid-row:1 / -1; }
-.pg-card{
-  position:relative; display:flex; gap:12px; padding:9px; color:#fff; text-decoration:none;
-  border:2px solid var(--lb-edge); border-radius:var(--lb-r); background:#1a1b20; box-shadow:var(--lb-shadow);
-  transition:transform .25s var(--lb-ease), box-shadow .25s ease, background-color .25s ease;
-}
-.pg-card--lead{ flex-direction:column; }
-
-/* the picture slot: a sunken screen with scanlines and a slow sweep (idle) */
-.pg-screen{
-  position:relative; flex:0 0 42%; display:flex; align-items:center; justify-content:center; overflow:hidden;
-  border-radius:var(--lb-r); box-shadow:var(--lb-ring-well);
-  background:
-    radial-gradient(ellipse 60% 70% at 50% 60%, rgba(194,59,59,.12), transparent 70%),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px),
-    var(--lb-well);
-}
-.pg-card--lead .pg-screen{ flex:1 1 auto; min-height:250px; }
-.pg-screen::after{
-  content:""; position:absolute; left:0; right:0; top:0; height:35%;
-  background:linear-gradient(to bottom, transparent, rgba(255,255,255,.045) 70%, rgba(232,106,106,.08) 100%, transparent);
-  transform:translateY(-100%); animation:pgSweep 6s linear infinite;
-}
-.pg-card:nth-child(2) .pg-screen::after{ animation-delay:-1.5s; }
-.pg-card:nth-child(3) .pg-screen::after{ animation-delay:-3s; }
-.pg-card:nth-child(4) .pg-screen::after{ animation-delay:-4.5s; }
-.pg-reticle{
-  width:40px; height:40px; fill:none; stroke:rgba(255,255,255,.2); stroke-width:1.6; stroke-linecap:round;
-  transition:transform .5s var(--lb-ease), stroke .25s ease;
-}
-.pg-card--lead .pg-reticle{ width:76px; height:76px; stroke-width:1.2; }
-
-/* text side: a class-style chip, skeleton bars where the title goes, the status line */
-.pg-body{ flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:8px; padding:2px 4px; }
-.pg-card--lead .pg-body{ flex:none; gap:10px; padding:4px 6px 6px; }
-.pg-tag{
-  align-self:flex-start; padding:3px 7px; border-radius:calc(var(--lb-r) - 2px);
-  background:var(--lb-well); box-shadow:inset 0 2px 0 rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.04);
-  font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--lb-red-text);
-}
-.pg-line{
-  display:block; height:11px; width:92%; border-radius:3px;
-  background:linear-gradient(90deg, #202128 0%, #2b2c34 50%, #202128 100%) 0 0 / 200% 100%;
-  box-shadow:inset 0 2px 0 rgba(0,0,0,.3); animation:pgShimmer 2.6s linear infinite;
-}
-.pg-line--short{ width:58%; }
-.pg-card--lead .pg-line{ height:18px; }
-.pg-card--lead .pg-line--short{ width:52%; }
-.pg-card--lead .pg-line.pg-line--dek{ height:10px; width:76%; margin-top:4px; }
-.pg-meta{ font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#5d5f66; }
-
-/* target lock: four red corner brackets close in from a little outside the card */
-.pg-lock{
-  position:absolute; inset:4px; z-index:2; pointer-events:none; --c:var(--lb-red-text); --l:16px;
-  background:
-    linear-gradient(var(--c),var(--c)) left top / var(--l) 2px, linear-gradient(var(--c),var(--c)) left top / 2px var(--l),
-    linear-gradient(var(--c),var(--c)) right top / var(--l) 2px, linear-gradient(var(--c),var(--c)) right top / 2px var(--l),
-    linear-gradient(var(--c),var(--c)) left bottom / var(--l) 2px, linear-gradient(var(--c),var(--c)) left bottom / 2px var(--l),
-    linear-gradient(var(--c),var(--c)) right bottom / var(--l) 2px, linear-gradient(var(--c),var(--c)) right bottom / 2px var(--l);
-  background-repeat:no-repeat; opacity:0; transform:scale(1.06);
-  transition:opacity .2s ease, transform .35s var(--lb-ease);
-}
-.pg-card--lead .pg-lock{ --l:26px; }
-@media (hover:hover){
-  .pg-card:hover{ transform:translateY(-3px); background:var(--lb-box-hover); box-shadow:var(--lb-shadow-hover); }
-  .pg-card:hover .pg-lock{ opacity:1; transform:scale(1); }
-  .pg-card:hover .pg-reticle{ transform:rotate(90deg) scale(.8); stroke:var(--lb-red-text); }
-}
-.pg-card.is-lock .pg-lock{ opacity:1; transform:scale(1); }
-.pg-card.is-lock .pg-reticle{ transform:rotate(90deg) scale(.8); stroke:var(--lb-red-text); }
-.pg-card:focus-visible{ outline:2px solid var(--lb-red-text); outline-offset:2px; }
-
-@keyframes pgSweep{ to{ transform:translateY(300%); } }
-@keyframes pgShimmer{ from{ background-position:100% 0; } to{ background-position:-100% 0; } }
-@keyframes pgBlink{ 50%{ opacity:.25; } }
-
-/* phones: the four cards become one swipeable row, all the lead's shape */
-@media (max-width:970px){
-  .pg{ padding:40px 5% 0; }
-  .pg:last-of-type{ padding-bottom:64px; }
-  .pg--bg{ padding-top:64px; padding-bottom:48px; }
-  .pg-box{ padding:18px 16px 18px; }
-  .pg-box::before{ left:16px; }
-  .pg-grid{
-    display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:0 16px;
-    margin:0 -16px; padding:2px 16px 4px; scrollbar-width:none;
-  }
-  .pg-grid::-webkit-scrollbar{ display:none; }
-  .pg-card{ flex:0 0 78%; flex-direction:column; scroll-snap-align:start; }
-  .pg-screen, .pg-card--lead .pg-screen{ flex:none; min-height:0; aspect-ratio:16 / 9; }
-  .pg-body, .pg-card--lead .pg-body{ flex:none; padding:2px 4px 4px; }
-}
-@media (prefers-reduced-motion: reduce){
-  .pg-screen::after, .pg-line, .pg-status i{ animation:none; }
-  .pg-card, .pg-lock, .pg-reticle{ transition:none; }
-}
-</style>
 <script>
-// touch screens have no hover: lock onto each card (guides + Armory) once it's mostly on screen
+// ===== STORE BUTTONS (hero title panel) =====
+// /codm-feed.json has App Store data only; Android phones get the Google Play listing instead
+// (fixed package ids), without the App Store rating. The rest of the feed (videos, esports) is
+// read by codm-lobby.js.
 (function(){
-  if (!window.matchMedia('(hover: none)').matches || !('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('is-lock'); io.unobserve(e.target); }
-  }), { threshold: 0.7 });
-  document.querySelectorAll('.pg-card').forEach(c => io.observe(c));
-})();
-</script>
-
-<!-- THE ARMORY (Oct 22 2026): the guide doors, built from Popular Guides' cards (.pg-*: box, sunken
-     screens, target-lock hover). Two boxes: The Armory (lead + two stacked) and Field Kit (three
-     across). Field Kit = the Tools tab's pages. Color Codes + Bot Checker are live (links, Oct 29 2026);
-     Sensitivity is still a "Coming soon" card (div): when it ships, make it an <a class="pg-card"> with
-     the arrow line like the other two. The header key opens the Tools hub.
-     Counts come from /codm-guns.json. Pictures are gun
-     cut-outs and drawn icons. Phones: a grid (lead full width, two below), not a swipe row,
-     because these are the page's main doors. -->
-<section class="pg pg--bg ar" id="armory" aria-labelledby="arTitle">
-  <div class="pg-box">
-    <div class="pg-head">
-      <div>
-        <h2 class="pg-title" id="arTitle">The Armory</h2>
-        <p class="pg-sub">Gun builds for every mode, plus full classes.</p>
-      </div>
-      <span class="pg-status" id="arCount" hidden><i aria-hidden="true"></i><span></span></span>
-    </div>
-    <div class="pg-grid pg-grid--two">
-      <a class="pg-card pg-card--lead" href="/call-of-duty-mobile/attachments?mode=multiplayer">
-        <span class="pg-lock" aria-hidden="true"></span>
-        <span class="pg-screen" aria-hidden="true"><img src="/images/codm/guns/ak117.webp" alt="" loading="lazy" decoding="async"><svg class="pg-reticle" viewBox="0 0 64 64"><circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="1.5"/><path d="M32 2v16M32 46v16M2 32h16M46 32h16"/></svg></span>
-        <span class="pg-body">
-          <span class="pg-tag">Multiplayer</span>
-          <span class="pg-name">MP Attachments</span>
-          <span class="pg-text">Attachment builds for Multiplayer. Verified builds include a code you can paste into the game.</span>
-          <span class="pg-meta pg-meta--go"><span data-manifest="multiplayer">Gun builds</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
-        </span>
-      </a>
-      <a class="pg-card" href="/call-of-duty-mobile/attachments?mode=battleroyale">
-        <span class="pg-lock" aria-hidden="true"></span>
-        <span class="pg-screen" aria-hidden="true"><img src="/images/codm/guns/tundra.webp" alt="" loading="lazy" decoding="async"><svg class="pg-reticle" viewBox="0 0 64 64"><circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="1.5"/><path d="M32 2v16M32 46v16M2 32h16M46 32h16"/></svg></span>
-        <span class="pg-body">
-          <span class="pg-tag">Battle Royale</span>
-          <span class="pg-name">BR Attachments</span>
-          <span class="pg-text">Longer-range builds for Battle Royale fights.</span>
-          <span class="pg-meta pg-meta--go"><span data-manifest="battleroyale">Gun builds</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
-        </span>
-      </a>
-      <a class="pg-card" href="/call-of-duty-mobile/loadouts">
-        <span class="pg-lock" aria-hidden="true"></span>
-        <span class="pg-screen" aria-hidden="true"><img src="/images/codm/guns/uss9.webp" alt="" loading="lazy" decoding="async"><svg class="pg-reticle" viewBox="0 0 64 64"><circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="1.5"/><path d="M32 2v16M32 46v16M2 32h16M46 32h16"/></svg></span>
-        <span class="pg-body">
-          <span class="pg-tag">Every mode</span>
-          <span class="pg-name">Loadouts</span>
-          <span class="pg-text">Primary, secondary, perks, lethal and tactical for each mode.</span>
-          <span class="pg-meta pg-meta--go"><span>Full classes</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
-        </span>
-      </a>
-    </div>
-  </div>
-
-  <div class="pg-box pg-box--kit">
-    <div class="pg-head">
-      <div>
-        <h2 class="pg-title pg-title--sm">Field Kit</h2>
-        <p class="pg-sub">Set up your controls, colour your name and check your lobby for bots.</p>
-      </div>
-      <a class="pg-key" href="/call-of-duty-mobile/tools">All tools<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
-    </div>
-    <div class="pg-grid pg-grid--row">
-      <div class="pg-card pg-card--soon">
-        <span class="pg-lock" aria-hidden="true"></span>
-        <span class="pg-screen" aria-hidden="true"><span class="pg-art"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="2.5"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10"/></svg></span></span>
-        <span class="pg-body">
-          <span class="pg-tag">Controls</span>
-          <span class="pg-name">Sensitivity Codes</span>
-          <span class="pg-text">Sensitivity settings for each device and playstyle.</span>
-          <span class="pg-meta">Coming soon</span>
-        </span>
-      </div>
-      <a class="pg-card" href="/call-of-duty-mobile/color-codes">
-        <span class="pg-lock" aria-hidden="true"></span>
-        <span class="pg-screen" aria-hidden="true"><span class="pg-art pg-art--swatch"><i></i><i></i><i></i><i></i></span></span>
-        <span class="pg-body">
-          <span class="pg-tag">Profile</span>
-          <span class="pg-name">Color Codes</span>
-          <span class="pg-text">Codes that change the colour of your in-game name.</span>
-          <span class="pg-meta pg-meta--go"><span>Name colours</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
-        </span>
-      </a>
-      <a class="pg-card" href="/call-of-duty-mobile/bot-checker">
-        <span class="pg-lock" aria-hidden="true"></span>
-        <span class="pg-screen" aria-hidden="true"><span class="pg-art"><svg viewBox="0 0 48 48"><rect x="8" y="16" width="32" height="22" rx="4"/><path d="M24 8v8M18 26h.01M30 26h.01M18 32h12"/></svg></span></span>
-        <span class="pg-body">
-          <span class="pg-tag">Lobby</span>
-          <span class="pg-name">Bot Checker</span>
-          <span class="pg-text">Tells you how many bots are in your match.</span>
-          <span class="pg-meta pg-meta--go"><span>Check a name</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
-        </span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<style>
-/* Armory-only bits on top of the shared .pg-* cards (Popular Guides' <style> above) */
-.ar{ display:flex; flex-direction:column; gap:14px; }
-/* the red V's fade-out above already gives the gap */
-.pg--bg ~ .ar{ padding-top:16px; }
-.pg-box--kit{ width:100%; }
-.pg-title--sm{ font-size:max(28px, var(--fs-title-orb)); }
-/* lead + two stacked on the right */
-.pg-grid--two{ grid-template-rows:repeat(2, minmax(168px, auto)); }
-/* the two on the right: picture on top too -- a gun is wide, a side screen made it tiny */
-.pg-grid--two .pg-card:not(.pg-card--lead){ flex-direction:column; gap:10px; }
-.pg-grid--two .pg-card:not(.pg-card--lead) .pg-screen{ flex:none; aspect-ratio:3 / 1; }
-/* three across, picture on top */
-.pg-grid--row{ grid-template-columns:repeat(3, minmax(0,1fr)); grid-template-rows:none; }
-.pg-grid--row .pg-card{ flex-direction:column; }
-.pg-grid--row .pg-screen{ flex:none; aspect-ratio:2 / 1; }
-
-/* real titles + teasers (the guides' placeholders have skeleton bars instead) */
-.pg-name{ font-family:'Orbitron', sans-serif; font-size:16px; font-weight:800; line-height:1.2; text-transform:uppercase; }
-.pg-card--lead .pg-name{ font-size:clamp(20px,1.8vw,26px); }
-.pg-text{ font-size:13px; line-height:1.5; color:#a3a5ab; max-width:52ch; }
-.pg-meta--go{ margin-top:auto; padding-top:4px; display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--lb-red-text); font-variant-numeric:tabular-nums; }
-.pg-meta--go svg{ width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; transition:transform .35s var(--lb-ease); }
-
-/* pictures in the screens: a gun cut-out (softened into the well) or a drawn icon */
-.pg-screen img{
-  position:absolute; inset:8% 6%; width:88%; height:84%; object-fit:contain; filter:brightness(.78) saturate(.9);
-  -webkit-mask-image:radial-gradient(ellipse 58% 62% at 50% 50%, #000 55%, transparent 100%);
-          mask-image:radial-gradient(ellipse 58% 62% at 50% 50%, #000 55%, transparent 100%);
-  transition:transform .45s var(--lb-ease), filter .3s ease;
-}
-.pg-card--lead .pg-screen img{ /* bigger picture, so a softer, earlier fade hides the Gunsmith backdrop */
-  -webkit-mask-image:radial-gradient(ellipse 52% 58% at 50% 50%, #000 35%, transparent 100%);
-          mask-image:radial-gradient(ellipse 52% 58% at 50% 50%, #000 35%, transparent 100%);
-}
-.pg-screen img + .pg-reticle{ position:absolute; z-index:1; opacity:0; transition:opacity .25s ease, transform .5s var(--lb-ease), stroke .25s ease; }
-.pg-art{ width:min(30%, 76px); aspect-ratio:1; color:#7d7f86; transition:color .25s ease, transform .45s var(--lb-ease); }
-.pg-art svg{ width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
-.pg-art--swatch{ display:grid; grid-template-columns:1fr 1fr; gap:10%; padding:6%; opacity:.75; transition:opacity .25s ease, transform .45s var(--lb-ease); }
-.pg-art--swatch i{ border-radius:3px; box-shadow:inset 0 1px 0 rgba(255,255,255,.25), inset 0 -2px 0 rgba(0,0,0,.25); }
-.pg-art--swatch i:nth-child(1){ background:#c23b3b; } .pg-art--swatch i:nth-child(2){ background:#d9a52c; }
-.pg-art--swatch i:nth-child(3){ background:#2f86c9; } .pg-art--swatch i:nth-child(4){ background:#43a463; }
-
-/* hover / touch lock: the gun racks forward under the reticle, icons light up */
-@media (hover:hover){
-  a.pg-card:hover .pg-screen img{ transform:translateX(3%) scale(1.06); filter:none; }
-  a.pg-card:hover .pg-screen img + .pg-reticle{ opacity:.9; }
-  a.pg-card:hover .pg-art{ color:#f2f3f5; transform:scale(1.08); }
-  a.pg-card:hover .pg-art--swatch{ opacity:1; }
-  a.pg-card:hover .pg-meta--go svg{ transform:translateX(4px); }
-}
-a.pg-card.is-lock .pg-screen img{ filter:none; }
-a.pg-card.is-lock .pg-screen img + .pg-reticle{ opacity:.9; }
-a.pg-card.is-lock .pg-art{ color:#f2f3f5; }
-
-@media (max-width:1150px) and (min-width:971px){
-  .pg-grid--two .pg-card:not(.pg-card--lead) .pg-text{ display:none; }
-}
-/* phones: a grid, not a swipe row -- lead (or the first tool) full width, two below */
-@media (max-width:970px){
-  .pg-grid.pg-grid--two, .pg-grid.pg-grid--row{
-    display:grid; grid-template-columns:1fr 1fr; grid-template-rows:none; gap:10px; margin:0; padding:0; overflow:visible;
-  }
-  .pg-grid--two .pg-card--lead, .pg-grid--row .pg-card:first-child{ grid-column:1 / -1; }
-  .pg-grid--two .pg-card, .pg-grid--row .pg-card{ flex:none; }
-  .pg-grid--two .pg-screen, .pg-grid--row .pg-screen{ aspect-ratio:16 / 9; }
-  .pg-grid--two .pg-card--lead .pg-screen, .pg-grid--row .pg-card:first-child .pg-screen{ aspect-ratio:2 / 1; }
-  .pg-name{ font-size:14px; }
-}
-/* small phones: two a row squeezed the names onto two lines ("BR / ATTACHMENTS"), so the cards
-   under the lead become full-width rows, picture left (Oct 29 2026) */
-@media (max-width:560px){
-  .pg-grid.pg-grid--two, .pg-grid.pg-grid--row{ grid-template-columns:1fr; }
-  .pg-grid--two .pg-card:not(.pg-card--lead), .pg-grid--row .pg-card:not(:first-child){ flex-direction:row; align-items:center; gap:12px; }
-  .pg-grid--two .pg-card:not(.pg-card--lead) .pg-screen, .pg-grid--row .pg-card:not(:first-child) .pg-screen{ flex:0 0 38%; aspect-ratio:16 / 10; }
-  .pg-grid--two .pg-card:not(.pg-card--lead) .pg-text, .pg-grid--row .pg-card:not(:first-child) .pg-text{ display:none; }
-  .pg-grid--two .pg-card:not(.pg-card--lead) .pg-body, .pg-grid--row .pg-card:not(:first-child) .pg-body{ gap:6px; padding:0 2px 0 0; }
-}
-/* Field Kit pages aren't built yet: no arrow, a quiet "Coming soon" line, the pictures stay grey */
-.pg-card--soon .pg-art{ color:#5d5f66; }
-.pg-card--soon .pg-name{ color:#c9cbd0; }
-.pg-card--soon .pg-meta{ margin-top:auto; }
-/* text from the top, so a one-line blurb doesn't push its card's tag lower than its neighbours' */
-.pg-grid--row .pg-card .pg-body{ justify-content:flex-start; }
-.pg-card--soon .pg-art--swatch{ opacity:.45; }
-@media (prefers-reduced-motion: reduce){
-  .pg-screen img, .pg-art, .pg-meta--go svg, .pg-screen img + .pg-reticle{ transition:none; }
-}
-</style>
-
-<script>
-// manifests: real counts from the shared gun file. "verified" = a build read off a real
-// Gunsmith screenshot (it has an attachments block). The header pill shows the totals.
-fetch('/codm-guns.json').then(r => r.json()).then(guns => {
-  document.querySelectorAll('[data-manifest]').forEach(el => {
-    const list = guns.filter(g => (g.modes || []).includes(el.dataset.manifest));
-    const verified = list.filter(g => g.attachments).length;
-    el.textContent = `${list.length} guns` + (verified ? ` · ${verified} verified` : '');
-  });
-  const pill = document.getElementById('arCount');
-  const verified = guns.filter(g => g.attachments).length;
-  pill.lastElementChild.textContent = `${guns.length} guns` + (verified ? ` · ${verified} verified` : '');
-  pill.hidden = false;
-}).catch(() => {});
-</script>
-
-<!-- ESPORTS CHAMPIONSHIP HUB (below the Armory since Oct 22 2026). Oct 29 2026: the same section
-     look as the rest (.pg band + box, Orbitron title); the countdown = the hero battle pass card's
-     scoreboard (four wells, seconds in red); the stages sit in a well beside it (below on phones).
-     The ids / .champ-prize are what the script below fills: keep them. -->
-<section class="pg ch" id="esports" aria-labelledby="chTitle">
-  <div class="pg-box">
-    <div class="pg-head">
-      <div>
-        <h2 class="pg-title" id="chTitle">World Championship</h2>
-        <p class="pg-sub champ-prize"><span class="champ-prize-amount">$500,000</span> Prize Pool · 16 Teams · Dec 2026</p>
-      </div>
-      <span class="pg-status"><i aria-hidden="true"></i>2026 season</span>
-    </div>
-    <div class="ch-grid">
-      <div class="ch-next">
-        <p class="champ-next-label">Next event</p>
-        <p class="champ-next-name" id="champNextName">—</p>
-        <div class="champ-countdown" id="champCountdown">
-          <span class="champ-time-block"><b class="champ-num" id="champ-days">--</b>Days</span>
-          <span class="champ-time-block"><b class="champ-num" id="champ-hours">--</b>Hrs</span>
-          <span class="champ-time-block"><b class="champ-num" id="champ-mins">--</b>Min</span>
-          <span class="champ-time-block"><b class="champ-num" id="champ-secs">--</b>Sec</span>
-        </div>
-      </div>
-      <div class="champ-timeline" id="champTimeline"></div>
-    </div>
-  </div>
-</section>
-
-<style>
-.ch-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:12px; }
-.ch-next{
-  display:flex; flex-direction:column; justify-content:center; padding:18px;
-  border:2px solid var(--lb-edge); border-radius:var(--lb-r); background:#1a1b20; box-shadow:var(--lb-shadow);
-}
-.ch-next p{ margin:0; }
-.champ-next-label{ font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:#8d8f95; }
-.champ-next-name{ margin-top:4px !important; font-family:'Orbitron', sans-serif; font-size:clamp(16px,1.4vw,20px); font-weight:800; line-height:1.25; color:#f2f3f5; text-wrap:balance; }
-.champ-prize-amount{ color:#f2f3f5; font-weight:700; }
-/* the battle pass scoreboard: one sunken well per unit, the live seconds in red */
-.champ-countdown{ margin-top:14px; display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-.champ-time-block{
-  display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 4px 9px;
-  border-radius:var(--lb-r); background:var(--lb-well); box-shadow:var(--lb-ring-well);
-  font-size:9px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:#7d7f86;
-}
-.champ-num{ font-family:'Orbitron', sans-serif; font-size:clamp(20px,1.9vw,26px); font-weight:900; line-height:1; color:#f2f3f5; font-variant-numeric:tabular-nums; }
-.champ-time-block:last-child .champ-num{ color:var(--lb-red-text); }
-/* stages: rows in a well; done = dim, the live / next one = white with a red marker */
-.champ-timeline{
-  display:flex; flex-direction:column; justify-content:center; gap:2px; padding:8px;
-  border-radius:var(--lb-r); background:var(--lb-well); box-shadow:var(--lb-ring-well);
-}
-.champ-stage{ display:flex; align-items:center; gap:12px; padding:9px 10px; border-radius:calc(var(--lb-r) - 2px); font-size:13px; }
-.champ-stage-dot{ width:8px; height:8px; flex:none; border-radius:2px; background:#2c2d33; }
-.champ-stage-name{ flex:1; min-width:0; color:#a3a5ab; }
-.champ-stage-date{ flex:none; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#6f7177; font-variant-numeric:tabular-nums; }
-.champ-stage.done .champ-stage-name, .champ-stage.done .champ-stage-date{ color:#55575e; }
-.champ-stage.done .champ-stage-dot{ background:#3a3b42; }
-.champ-stage.active, .champ-stage.next{ background:#1d1e24; box-shadow:inset 0 0 0 1px rgba(255,255,255,.05); }
-.champ-stage.active .champ-stage-dot, .champ-stage.next .champ-stage-dot{ background:var(--lb-red); }
-.champ-stage.active .champ-stage-name, .champ-stage.next .champ-stage-name{ color:#f2f3f5; font-weight:700; }
-.champ-stage.active .champ-stage-date, .champ-stage.next .champ-stage-date{ color:var(--lb-red-text); }
-@media (max-width:970px){
-  .ch-grid{ grid-template-columns:1fr; }
-  .ch-next{ padding:14px; }
-  .champ-stage{ padding:8px; font-size:12.5px; }
-}
-</style>
-<script>
-// ===== ESPORTS CHAMPIONSHIP HUB =====
-// Counts down to whichever stage is next. The earlier stages are typed in below;
-// the World Championship Finals (dates, prize pool, teams, city) come from
-// Liquipedia via /codm-feed.json (daily GitHub Action), so they stay correct.
-(function(){
-  const STAGES = [
-    { name: 'Summer Split Open Qualifiers', start: '2026-05-29T00:00:00-07:00', end: '2026-07-05T23:59:00-07:00' },
-    { name: 'Points Major (Summer Invitational)', start: '2026-07-10T00:00:00-07:00', end: '2026-07-19T23:59:00-07:00' },
-    { name: 'Fall Split Open Qualifiers', start: '2026-08-01T00:00:00-07:00', end: '2026-09-13T23:59:00-07:00' },
-    { name: 'Regional Championship (Fall Invitational)', start: '2026-09-20T00:00:00-07:00', end: '2026-09-27T23:59:00-07:00' },
-    { name: 'World Championship Finals', start: '2026-11-01T00:00:00-07:00', end: '2026-11-15T23:59:00-07:00' }
-  ];
-
-  const nextNameEl = document.getElementById('champNextName');
-  const daysEl = document.getElementById('champ-days');
-  const hoursEl = document.getElementById('champ-hours');
-  const minsEl = document.getElementById('champ-mins');
-  const secsEl = document.getElementById('champ-secs');
-  const timelineEl = document.getElementById('champTimeline');
-
-  function pad(n){ return String(n).padStart(2,'0'); }
-
-  function renderTimeline(now){
-    timelineEl.innerHTML = '';
-    let marked = false; // the first stage not over yet = the one the clock counts to
-    STAGES.forEach(stage => {
-      const start = new Date(stage.start);
-      const end = new Date(stage.end);
-      let status = 'upcoming';
-      if (now > end) status = 'done';
-      else if (now >= start && now <= end) status = 'active';
-      if (status === 'upcoming' && !marked) { status = 'next'; }
-      if (status !== 'done') marked = true;
-
-      const row = document.createElement('div');
-      row.className = 'champ-stage ' + status;
-      const dateLabel = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      row.innerHTML = `
-        <span class="champ-stage-dot"></span>
-        <span class="champ-stage-name">${stage.name}</span>
-        <span class="champ-stage-date">${dateLabel}</span>`;
-      timelineEl.appendChild(row);
-    });
-  }
-
-  function getNextTarget(now){
-    // find the next stage that hasn't ended yet
-    for (const stage of STAGES){
-      const end = new Date(stage.end);
-      if (now <= end) return stage;
-    }
-    return null;
-  }
-
-  function tick(){
-    const now = new Date();
-    const target = getNextTarget(now);
-
-    if (!target){
-      nextNameEl.textContent = '2026 season complete';
-      daysEl.textContent = '00'; hoursEl.textContent = '00'; minsEl.textContent = '00'; secsEl.textContent = '00';
-      renderTimeline(now);
-      return;
-    }
-
-    const start = new Date(target.start);
-    const end = new Date(target.end);
-    const isLive = now >= start && now <= end;
-    const diff = isLive ? (end - now) : (start - now);
-
-    nextNameEl.textContent = target.name + (isLive ? ' — LIVE NOW' : '');
-
-    const days = Math.floor(diff / (1000*60*60*24));
-    const hours = Math.floor((diff / (1000*60*60)) % 24);
-    const mins = Math.floor((diff / (1000*60)) % 60);
-    const secs = Math.floor((diff / 1000) % 60);
-
-    daysEl.textContent = pad(Math.max(days,0));
-    hoursEl.textContent = pad(Math.max(hours,0));
-    minsEl.textContent = pad(Math.max(mins,0));
-    secsEl.textContent = pad(Math.max(secs,0));
-
-    renderTimeline(now);
-  }
-
-  tick();
-  setInterval(tick, 1000);
-
-  fetch('/codm-feed.json').then(r => r.json()).then(f => {
-    const e = f.esports;
-    if (!e || !e.start) return;
-    const fin = STAGES[STAGES.length - 1];
-    fin.start = e.start + 'T00:00:00Z';
-    fin.end = (e.end || e.start) + 'T23:59:00Z';
-    const when = new Date(e.start + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-    document.querySelector('.champ-prize').innerHTML =
-      (e.prizeUsd ? `<span class="champ-prize-amount">$${e.prizeUsd.toLocaleString('en-US')}</span> Prize Pool · ` : '') +
-      (e.teams ? `${e.teams} Teams · ` : '') + when + (e.city ? ' · ' + e.city.replace(/[<>&]/g, '') : '');
-    tick();
-  }).catch(() => {});
-})();
-</script>
-
-<!-- OFFICIAL VIDEOS: newest uploads from the official CODM YouTube channel.
-     /codm-feed.json is refreshed daily by .github/workflows/codm-feed.yml. Oct 29 2026: the same
-     section look as the rest; phones = one swipe row (was four rows of two). -->
-<section class="pg yt-sec" id="videos" aria-labelledby="videosTitle" hidden>
-  <div class="pg-box">
-    <div class="pg-head">
-      <div>
-        <h2 class="pg-title" id="videosTitle">Official Videos</h2>
-        <p class="pg-sub">The latest uploads from the official Call of Duty: Mobile YouTube channel.</p>
-      </div>
-      <a class="pg-key" href="https://www.youtube.com/@CallofDutyMobile" target="_blank" rel="noopener">Channel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-    </div>
-    <div class="yt-grid" id="ytGrid"></div>
-  </div>
-</section>
-
-<style>
-.yt-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
-/* a card = the Popular Guides card: raised, the thumbnail in a sunken screen */
-.yt{
-  display:flex; flex-direction:column; gap:10px; padding:8px; color:#fff; text-decoration:none;
-  border:2px solid var(--lb-edge); border-radius:var(--lb-r); background:#1a1b20; box-shadow:var(--lb-shadow);
-  transition:transform .25s var(--lb-ease), box-shadow .25s ease, background-color .25s ease;
-}
-.yt-thumb{ position:relative; aspect-ratio:16/9; overflow:hidden; border-radius:var(--lb-r); background:var(--lb-well); box-shadow:var(--lb-ring-well); }
-.yt-thumb img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .45s var(--lb-ease); }
-.yt-badge{
-  position:absolute; left:6px; top:6px; padding:3px 7px; border-radius:calc(var(--lb-r) - 2px);
-  background:rgba(12,12,13,.82); box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
-  font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--lb-red-text);
-}
-.yt-body{ padding:0 4px 4px; }
-.yt-title{ font-size:13px; font-weight:700; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.yt-date{ margin-top:4px; font-size:11px; color:#7d7f86; }
-@media (hover:hover){
-  a.yt:hover{ transform:translateY(-3px); background:var(--lb-box-hover); box-shadow:var(--lb-shadow-hover); }
-  a.yt:hover .yt-thumb img{ transform:scale(1.04); }
-}
-a.yt:focus-visible{ outline:2px solid var(--lb-red-text); outline-offset:2px; }
-@media (max-width:1150px) and (min-width:971px){ .yt-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } .yt:nth-child(n+7){ display:none; } }
-/* phones: one swipe row, like Popular Guides */
-@media (max-width:970px){
-  .yt-grid{
-    display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:0 16px;
-    margin:0 -16px; padding:2px 16px 4px; scrollbar-width:none;
-  }
-  .yt-grid::-webkit-scrollbar{ display:none; }
-  .yt{ flex:0 0 66%; scroll-snap-align:start; }
-}
-@media (prefers-reduced-motion: reduce){ .yt, .yt-thumb img{ transition:none; } }
-</style>
-
-<script>
-(function(){
-  const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const ago = iso => {
-    const d = Math.floor((Date.now() - new Date(iso)) / 864e5);
-    return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d < 30 ? d + ' days ago' : new Date(iso).toLocaleDateString(undefined, { month:'short', day:'numeric' });
-  };
   const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
-
-
   fetch('/codm-feed.json').then(r => r.json()).then(f => {
-    // store buttons. The feed has App Store data only; Android phones get the Google Play
-    // listing instead (fixed package ids), without the App Store rating.
     const a = f.apps || {};
     const android = /Android/i.test(navigator.userAgent);
     const PLAY = { global: 'com.activision.callofduty.shooter', garena: 'com.garena.game.codm' };
@@ -1546,22 +952,253 @@ a.yt:focus-visible{ outline:2px solid var(--lb-red-text); outline-offset:2px; }
       const meta = 'v' + esc(v.version) + (android ? '' : ` · <span class="star">★</span> ${v.rating} (${fmt(v.ratings)}) App Store`);
       return `<a href="${esc(url)}" target="_blank" rel="noopener">${dl}<span><b>Get ${label}</b><small>${meta}</small></span></a>`;
     }).join('');
-    if (ver) { $('liVer').innerHTML = ver; $('liVer').hidden = false; }
-
-
-    // videos: newest 8
-    const vids = (f.videos || []).slice(0, 8);
-    if (vids.length) {
-      $('ytGrid').innerHTML = vids.map(v =>
-        `<a class="yt" href="https://www.youtube.com/${v.short ? 'shorts/' : 'watch?v='}${esc(v.id)}" target="_blank" rel="noopener">` +
-        `<div class="yt-thumb"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy">${v.short ? '<span class="yt-badge">Short</span>' : ''}</div>` +
-        `<div class="yt-body"><div class="yt-title">${esc(v.title)}</div><div class="yt-date">${ago(v.published)}</div></div></a>`).join('');
-      $('videos').hidden = false;
-    }
+    const box = document.getElementById('liVer');
+    if (ver) { box.innerHTML = ver; box.hidden = false; }
   }).catch(() => {});
-
 })();
 </script>
+
+<!-- ============================================================
+     LOBBY SECTIONS (Nov 14 2026, rebuilt on the Valorant lobby's recipe): full-width sections lined up
+     with the hero's sides, a title + Ghost's line (coc-villager.css .cv-say, the Jett bubble) + a grey key,
+     then the section's real content. Every number is read from a data file; nothing is typed in here.
+     Order: The Armory (codm-weapons.json) / Meta builds (codm-guns.json) / Time to kill (TTK maths =
+     Gun Stats' own) / This season (codm-season.json) / Field Kit / World Championship / Official Videos.
+     Styles: codm-lobby.css. Script: codm-lobby.js (it draws every empty box below). A section whose source
+     fails hides whole or says so, never a made-up fallback.
+     ============================================================ -->
+
+<!-- THE ARMORY: the Gunsmith's weapon select. Class tray on top; the picked gun's stat card (left) beside
+     the class's rack (right, fastest first). Phones: the rack is a swipe row above the card. -->
+<section class="cl-sec cl-sec--v" id="armory" aria-labelledby="clArmTitle">
+  <header class="cl-sh">
+    <div>
+      <h2 class="cl-title" id="clArmTitle">The Armory</h2>
+      <div class="cv-say"><img class="cv-face" src="/images/codm/ghost-face.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><p><b>Ghost</b>Pick a class, then a gun, to see its fire rate, damage drop-off and how fast it drops someone. Facts from the wiki, not a sales pitch.</p></div>
+    </div>
+    <a class="cl-key" href="/call-of-duty-mobile/gun-stats">Compare guns</a>
+  </header>
+  <div class="cl-tabs" id="clClassTabs" role="tablist" aria-label="Weapon class"></div>
+  <div class="cl-arm" id="clArm">
+    <article class="cl-spot" id="clSpot" aria-live="polite"></article>
+    <div class="cl-rack-wrap">
+      <p class="cl-label" id="clRackLabel"></p>
+      <div class="cl-rack" id="clRack"></div>
+    </div>
+  </div>
+  <p class="cl-empty" id="clArmEmpty" hidden>The gun list couldn't load right now. Try again in a moment.</p>
+</section>
+
+<!-- META BUILDS: every build read off a real Gunsmith screenshot (codm-guns.json entries with an
+     `attachments` block), slot by slot. No build codes here: only the Attachments page shows real ones.
+     Under them, the three doors that used to be The Armory's cards (counts from codm-guns.json). -->
+<section class="cl-sec" id="builds" aria-labelledby="clBuildsTitle">
+  <header class="cl-sh">
+    <div>
+      <h2 class="cl-title" id="clBuildsTitle">Meta builds</h2>
+      <div class="cv-say"><img class="cv-face" src="/images/codm/ghost-face.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><p><b>Ghost</b>Each build was copied off a real Gunsmith screen, one slot at a time. Open one, put it together and go ruin someone's streak.</p></div>
+    </div>
+    <a class="cl-key" href="/call-of-duty-mobile/attachments">All builds</a>
+  </header>
+  <div class="cl-builds" id="clBuilds"></div>
+  <nav class="cl-doors" aria-label="Builds and loadouts">
+    <a class="cl-door" href="/call-of-duty-mobile/attachments?mode=multiplayer">
+      <span class="cl-door-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></span>
+      <span class="cl-door-txt"><b>MP attachments</b><small data-manifest="multiplayer">Multiplayer builds</small></span>
+      <svg class="cl-door-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+    </a>
+    <a class="cl-door" href="/call-of-duty-mobile/attachments?mode=battleroyale">
+      <span class="cl-door-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+      <span class="cl-door-txt"><b>BR attachments</b><small data-manifest="battleroyale">Battle Royale builds</small></span>
+      <svg class="cl-door-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+    </a>
+    <a class="cl-door" href="/call-of-duty-mobile/loadouts">
+      <span class="cl-door-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+      <span class="cl-door-txt"><b>Loadouts</b><small>Primary, secondary, perks, lethal, tactical</small></span>
+      <svg class="cl-door-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+    </a>
+  </nav>
+</section>
+
+<!-- TIME TO KILL: the board = the 10 fastest guns at the picked range (Gun Stats' maths: MP, base gun,
+     100 HP, chest or head); the side = the arsenal by class (a tile jumps The Armory to that class) and
+     the wiki's latest stat changes (codm-weapons-log.json). -->
+<section class="cl-sec" id="ttk" aria-labelledby="clTtkTitle">
+  <header class="cl-sh">
+    <div>
+      <h2 class="cl-title" id="clTtkTitle">Time to kill</h2>
+      <div class="cv-say"><img class="cv-face" src="/images/codm/ghost-face.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><p><b>Ghost</b>The ten fastest killers at the range you pick, base guns against 100 health. The gun's only half of it, the other half is you hitting your shots.</p></div>
+    </div>
+    <a class="cl-key" href="/call-of-duty-mobile/gun-stats">Gun stats</a>
+  </header>
+  <div class="cl-race" id="clRace">
+    <div class="cl-box cl-board">
+      <div class="cl-board-bar">
+        <div class="cl-seg" id="clRange" role="group" aria-label="Distance"></div>
+        <div class="cl-seg" id="clHit" role="group" aria-label="Hit zone">
+          <button type="button" class="cl-tab" data-hit="chest" aria-pressed="true">Chest</button>
+          <button type="button" class="cl-tab" data-hit="head" aria-pressed="false">Head</button>
+        </div>
+      </div>
+      <ol class="cl-ladder" id="clLadder"></ol>
+      <p class="cl-note" id="clLadderNote"></p>
+    </div>
+    <div class="cl-race-side">
+      <div class="cl-box">
+        <p class="cl-label">The arsenal <span id="clArsenalN"></span></p>
+        <div class="cl-classes" id="clClasses"></div>
+      </div>
+      <div class="cl-box cl-log">
+        <p class="cl-label">Wiki changes <span>buffs, nerfs, new guns</span></p>
+        <ol id="clLog"></ol>
+        <a class="cl-key" href="/call-of-duty-mobile/gun-stats#changes">Every change</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THIS SEASON: what's in it (codm-season.json, hand-written from Activision's season post) | its dates and
+     the seasons before it. Hidden whole while ggseason is already on a newer season than the file (the
+     file would describe an old one), same rule as the Season Countdown page. -->
+<section class="cl-sec" id="season" aria-labelledby="clSeasonTitle" hidden>
+  <header class="cl-sh">
+    <div>
+      <h2 class="cl-title" id="clSeasonTitle">This season</h2>
+      <div class="cv-say"><img class="cv-face" src="/images/codm/ghost-face.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><p><b>Ghost</b><span id="clSeasonSay">Everything the new season adds, from modes to draws. Pick a tab to read it; the battle pass clock is up top.</span></p></div>
+    </div>
+    <div class="cl-keys">
+      <a class="cl-key" id="clSeasonSrc" href="#" target="_blank" rel="noopener" hidden>Season post</a>
+      <a class="cl-key" href="/call-of-duty-mobile/season">Season countdown</a>
+    </div>
+  </header>
+  <div class="cl-season">
+    <div class="cl-box cl-what">
+      <div class="cl-season-id">
+        <span class="cl-season-num" id="clSeasonNum"></span>
+        <span><small>Now playing</small><b id="clSeasonName"></b></span>
+      </div>
+      <div class="cl-seg cl-seg--wrap" id="clWhatTabs" role="tablist" aria-label="What's in the season"></div>
+      <div class="cl-what-grid" id="clWhat" role="tabpanel"></div>
+    </div>
+    <div class="cl-season-side">
+      <div class="cl-box" id="clDatesBox" hidden>
+        <p class="cl-label">Dates <span>your time</span></p>
+        <ol class="cl-dates" id="clDates"></ol>
+      </div>
+      <div class="cl-box" id="clPastBox" hidden>
+        <p class="cl-label">Past seasons <span id="clPastAvg"></span></p>
+        <ol class="cl-past" id="clPast"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FIELD KIT: the Tools tab's pages, each card showing its tool at work. Sensitivity isn't built: a
+     "Coming soon" card (a div, not a link) until it ships. -->
+<section class="cl-sec" id="tools" aria-labelledby="clToolsTitle">
+  <header class="cl-sh">
+    <div>
+      <h2 class="cl-title" id="clToolsTitle">Field Kit</h2>
+      <div class="cv-say"><img class="cv-face" src="/images/codm/ghost-face.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><p><b>Ghost</b>Line guns up side by side, colour your name or check a lobby for bots. None of it fixes your aim, but it helps.</p></div>
+    </div>
+    <a class="cl-key" href="/call-of-duty-mobile/tools">All tools</a>
+  </header>
+  <div class="cl-tools">
+    <a class="cl-tool" href="/call-of-duty-mobile/gun-stats">
+      <span class="cl-lock" aria-hidden="true"></span>
+      <span class="cl-tool-pic cl-pv-stats" aria-hidden="true">
+        <svg class="cl-pv-grid" viewBox="0 0 160 90" preserveAspectRatio="none"><path d="M0 22.5h160M0 45h160M0 67.5h160M40 0v90M80 0v90M120 0v90"/></svg>
+        <span class="cl-pv-read"><small>Fastest at 10 m</small><b id="clPvGun">—</b><em id="clPvMs"></em></span>
+      </span>
+      <span class="cl-tag">Weapons</span>
+      <b>Gun Stats</b>
+      <span>Damage, fire rate and time to kill for every gun, side by side.</span>
+    </a>
+    <a class="cl-tool" href="/call-of-duty-mobile/color-codes">
+      <span class="cl-lock" aria-hidden="true"></span>
+      <span class="cl-tool-pic cl-pv-color" aria-hidden="true">
+        <span class="cl-pv-name"><i>G</i><i>H</i><i>O</i><i>S</i><i>T</i></span>
+        <code>[FF3B3B]GHOST</code>
+      </span>
+      <span class="cl-tag">Profile</span>
+      <b>Color Codes</b>
+      <span>Codes that change the colour of your in-game name.</span>
+    </a>
+    <a class="cl-tool" href="/call-of-duty-mobile/bot-checker">
+      <span class="cl-lock" aria-hidden="true"></span>
+      <span class="cl-tool-pic cl-pv-bot" aria-hidden="true">
+        <span class="cl-pv-field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg><span>Player name</span><i></i></span>
+        <span class="cl-pv-bot-ico"><svg viewBox="0 0 48 48"><rect x="8" y="16" width="32" height="22" rx="4"/><path d="M24 8v8M18 26h.01M30 26h.01M18 32h12"/></svg></span>
+      </span>
+      <span class="cl-tag">Lobby</span>
+      <b>Bot Checker</b>
+      <span>Type a name from your lobby and see if it's on the bot list.</span>
+    </a>
+    <a class="cl-tool" href="/call-of-duty-mobile/season">
+      <span class="cl-lock" aria-hidden="true"></span>
+      <span class="cl-tool-pic cl-pv-clock" aria-hidden="true">
+        <span class="cl-pv-days"><b id="clPvDays">--</b><small>days left</small></span>
+        <span class="cl-pv-season" id="clPvSeason">This season</span>
+      </span>
+      <span class="cl-tag">Season</span>
+      <b>Season Countdown</b>
+      <span>When the season ends, what's in it and the seasons before.</span>
+    </a>
+    <div class="cl-tool cl-tool--soon">
+      <span class="cl-tool-pic cl-pv-sens" aria-hidden="true">
+        <span class="cl-pv-sliders"><i style="--v:.72"></i><i style="--v:.38"></i><i style="--v:.56"></i></span>
+      </span>
+      <span class="cl-tag">Controls</span>
+      <b>Sensitivity</b>
+      <span>Coming soon</span>
+    </div>
+  </div>
+</section>
+
+<!-- WORLD CHAMPIONSHIP: the finals card (prize, teams, dates, city from Liquipedia via /codm-feed.json) with the
+     countdown to the next stage | the 2026 stages (typed in codm-lobby.js; the finals' dates come from the feed). -->
+<section class="cl-sec" id="esports" aria-labelledby="clChTitle">
+  <header class="cl-sh">
+    <div>
+      <h2 class="cl-title" id="clChTitle">World Championship</h2>
+      <div class="cv-say"><img class="cv-face" src="/images/codm/ghost-face.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><p><b>Ghost</b>The best teams in the world, one trophy. The clock counts down to the next stage, so pick your team early and say you called it.</p></div>
+    </div>
+    <a class="cl-key" id="clChLink" href="https://liquipedia.net/callofduty/Call_of_Duty_Mobile_World_Championship" target="_blank" rel="noopener">Liquipedia</a>
+  </header>
+  <div class="cl-champ">
+    <div class="cl-box cl-finals">
+      <div class="cl-finals-top">
+        <span class="cl-trophy" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M15 8h18v10a9 9 0 0 1-18 0V8z"/><path d="M15 12H9v3a6 6 0 0 0 6 6M33 12h6v3a6 6 0 0 1-6 6M24 27v7M17 40h14M19 34h10v6H19z"/></svg></span>
+        <span><small id="clChKicker">Next stage</small><b id="clChNext">—</b></span>
+        <span class="cl-live" id="clChLive" hidden><i aria-hidden="true"></i>Live</span>
+      </div>
+      <div class="cl-clock" id="clChClock" role="timer" aria-label="Time to the next stage">
+        <span><b data-u="d">--</b>Days</span><span><b data-u="h">--</b>Hrs</span><span><b data-u="m">--</b>Min</span><span><b data-u="s">--</b>Sec</span>
+      </div>
+      <dl class="cl-facts" id="clChFacts"></dl>
+    </div>
+    <div class="cl-box">
+      <p class="cl-label">2026 stages <span>Pacific time</span></p>
+      <ol class="cl-stages" id="clStages"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- OFFICIAL VIDEOS: newest uploads from the official channel (/codm-feed.json, refreshed daily):
+     the newest full video large, the next six beside it. Phones: the lead, then a swipe row. -->
+<section class="cl-sec cl-sec--last" id="videos" aria-labelledby="clVidTitle" hidden>
+  <header class="cl-sh">
+    <div>
+      <h2 class="cl-title" id="clVidTitle">Official videos</h2>
+      <div class="cv-say"><img class="cv-face" src="/images/codm/ghost-face.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><p><b>Ghost</b>The newest trailers and shorts from the official channel. Watch the season trailer before you spend a single CP.</p></div>
+    </div>
+    <a class="cl-key" href="https://www.youtube.com/@CallofDutyMobile" target="_blank" rel="noopener">Channel</a>
+  </header>
+  <div class="cl-vids">
+    <a class="cl-vid-lead" id="clVidLead" target="_blank" rel="noopener"></a>
+    <div class="cl-vid-list" id="clVidList"></div>
+  </div>
+</section>
 
 <footer class="pf-footer">
 
@@ -1648,5 +1285,6 @@ body {
 </div>
 
 <script src="/11layout.js?v=20261112sb"></script>
+<script src="/codm-lobby.js?v=20261114cl"></script>
 </body>
 </html>

@@ -87,7 +87,67 @@ html body .ct-title {
   .cb-art { opacity: 0.7; background-position: 50% 32%; }
 }
 
-/* ---- THE GOLDEN KNIGHT: the guide (Oct 31 2026, replaced the Red King; coc-villager.css bubble, label "Golden Knight").
+/* ---- BANNER v2 (Nov 13 2026, Adrian: "shorter", no background image, "too much happening, I don't know where to look").
+   Every CR sub-page (Decks, Cards, Deck Builder): one quiet raised box = kicker (game + what the data is), the title, and
+   one line that says what the page is for. No fan-kit art, no Golden Knight well, no fact strip (the numbers live in the
+   line or on the page). Beats codm-banner.css, which these pages link first. ---- */
+html body .cb {
+  display: block;
+  min-height: 0;
+  padding: 22px 28px 24px;
+  background: radial-gradient(ellipse 40% 140% at 0% 0%, rgba(194, 59, 59, 0.1), transparent 70%), var(--lb-box);
+}
+.cb-art,
+.cb-ico,
+.cb-strip {
+  display: none;
+}
+.cb-copy {
+  max-width: 760px;
+}
+.cb-kicker span + span::before {
+  content: '·';
+  margin-right: 8px;
+  color: #5d6068;
+}
+.cb-kicker span {
+  display: inline-flex;
+  gap: 8px;
+}
+html body .cb-title {
+  margin-top: 10px;
+  font-size: clamp(32px, calc(2vw + 12px), 44px);
+  line-height: 1;
+}
+html body .cb-text {
+  max-width: 68ch;
+  margin-top: 10px !important;
+  color: #a3a7ae;
+  font: 400 14px/1.6 'Sora', sans-serif;
+  white-space: normal;
+}
+.cb-text b {
+  color: #e2e5ea;
+  font: inherit;
+  font-weight: 600;
+}
+@media (max-width: 970px) {
+  html body .cb {
+    padding: 16px 16px 18px;
+  }
+  html body .cb-title {
+    margin-top: 8px;
+    font-size: 30px;
+  }
+  html body .cb-text {
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: normal;
+    overflow: visible;
+  }
+}
+
+/* ---- THE GOLDEN KNIGHT: the guide (Oct 31 2026, replaced the Red King; coc-villager.css bubble, label "Goldie" since Nov 13 2026).
    Faces (images/clash-royale/knight/, scripts/cr-assets.py): face (the smirk, default), face-laugh (a joke line),
    face-mew (a line about his looks: the mewing emote), face-shock (crying emote: an "Oh no!" line).
    Voice = his card + battle lines: "A warrior with luxurious hair and outstanding flexibility. Demonstrates his
@@ -179,44 +239,4 @@ img[data-r][data-f='hero'] { --rim: #ffd447; --glow: rgba(255, 186, 30, 0.78); }
 .crd-pc:hover img[data-r] { --lit: 1.14; }
 @media (prefers-reduced-motion: reduce) {
   .crd-card::before { animation: none; }
-}
-
-/* ---- ASK THE GOLDEN KNIGHT (Oct 31 2026): /coc/'s FAQ look (mc-nether.css .ml-qa, copied: CR doesn't load Minecraft CSS).
-   Questions = <details name="qa"> (one open at a time, no script) beside the shared feedback box (<div data-feedback>,
-   11layout.js). Phones: title, questions, then the box. The icon well holds a card picture. ---- */
-.crq { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: start; gap: 48px; interpolate-size: allow-keywords; }
-.crq-side [data-feedback] { margin-top: 8px; }
-.qa-list { display: grid; gap: 8px; }
-.qa-item { border: 2px solid var(--lb-edge); border-radius: var(--lb-r); background: var(--lb-box); box-shadow: var(--lb-shadow); transition: background-color 0.2s; }
-.qa-item[open] { background: var(--lb-box2); }
-.qa-item::details-content { block-size: 0; overflow: hidden; transition: block-size 0.3s var(--lb-ease), content-visibility 0.3s allow-discrete; }
-.qa-item[open]::details-content { block-size: auto; }
-.qa-item summary { display: grid; grid-template-columns: 40px minmax(0, 1fr) 28px; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 4px; list-style: none; cursor: pointer; transition: background-color 0.15s; }
-.qa-item summary::-webkit-details-marker { display: none; }
-.qa-item summary:hover { background: rgba(255, 255, 255, 0.03); }
-.qa-item summary:focus-visible { outline: 2px solid #f2f3f5; outline-offset: -2px; }
-.qa-ico { display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border-radius: var(--lb-r); background: var(--lb-well); box-shadow: var(--lb-ring-well); }
-.qa-ico img { width: 28px; height: 28px; border-radius: 4px; object-fit: cover; object-position: 50% 28%; filter: grayscale(1); transition: filter 0.25s; }
-.qa-item[open] .qa-ico img, .qa-item summary:hover .qa-ico img { filter: none; }
-.qa-q { font: 600 14.5px/1.4 'Sora', sans-serif; color: #e8eaee; }
-.qa-tog { position: relative; width: 28px; height: 28px; box-sizing: border-box; border: 2px solid var(--lb-edge); border-radius: 5px; background: var(--lb-raise); box-shadow: var(--lb-btn); }
-.qa-tog::before, .qa-tog::after { content: ''; position: absolute; top: 50%; left: 50%; width: 10px; height: 2px; margin: -1px 0 0 -5px; border-radius: 1px; background: #e6e8ec; transition: transform 0.3s var(--lb-ease); }
-.qa-tog::after { transform: rotate(90deg); }
-.qa-item[open] .qa-tog::after { transform: rotate(0deg); }
-.qa-item[open] .qa-tog { background: var(--lb-well); box-shadow: var(--lb-ring-well); }
-.qa-a { margin: 0 12px 12px 66px; padding: 14px 16px; border-radius: var(--lb-r); background: var(--lb-well); box-shadow: var(--lb-ring-well); }
-.qa-a p { margin: 0; font: 400 13.5px/1.7 'Sora', sans-serif; color: #a9aeb6; }
-.qa-a b { font-weight: 600; color: #e6e8ec; }
-@media (max-width: 970px) {
-  .crq { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .crq-side { display: contents; }
-  .crq-side [data-feedback] { order: 2; margin-top: 12px; }
-  .qa-item summary { grid-template-columns: 34px minmax(0, 1fr) 26px; gap: 12px; padding: 9px 10px; }
-  .qa-ico { width: 34px; height: 34px; }
-  .qa-ico img { width: 24px; height: 24px; }
-  .qa-q { font-size: 13.5px; }
-  .qa-a { margin: 0 10px 10px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .qa-item::details-content, .qa-tog::before, .qa-tog::after { transition: none; }
 }

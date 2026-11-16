@@ -63,12 +63,9 @@
     // usage rank = the "#" on each deck, whatever the sort
     [...data.decks].sort((a, b) => b.games - a.games).forEach((d, n) => (d.rank = n + 1));
 
-    // banner facts
+    // banner (v2, Nov 13 2026: no fact strip): the battle count in the line, the day in the kicker
     $('cbBattles').textContent = num(data.battles);
-    $('cbDecks').textContent = num(data.decks.length);
-    $('cbDecksSub').textContent = data.floor + '+ games each';
-    $('cbDays').textContent = data.days + (data.days === 1 ? ' day' : ' days');
-    $('cbDaysSub').textContent = 'Updated ' + new Date(data.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    $('cbWhen').textContent = 'Updated ' + new Date(data.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
     // sort chips (first row of the finder)
     const tabs = $('crdSort');
@@ -124,9 +121,10 @@
       const b = e.target.closest('.crd-pc');
       if (b) cycleCard(+b.dataset.id);
     });
+    // the Filters key (Nov 13 2026): Sort, Playstyle and the card picker fold away under it
     $('crdPickBtn').addEventListener('click', () => {
-      const open = $('crdPick').hidden;
-      $('crdPick').hidden = !open;
+      const open = $('crdFilters').hidden;
+      $('crdFilters').hidden = !open;
       $('crdPickBtn').setAttribute('aria-expanded', open);
     });
     $('crdChips').addEventListener('click', (e) => {
@@ -286,8 +284,9 @@
       $('crdChips').innerHTML = any
         ? [...state.with].map((id) => chip(id, 'with')).join('') + [...state.without].map((id) => chip(id, 'without')).join('')
         : '';
-      $('crdPickN').textContent = any ? any : '';
+      $('crdPickN').textContent = any + !!state.style || ''; // filters on (sort isn't one)
       $('crdReset').hidden = !(any || state.style || state.q.trim());
+      $('crdFoot').hidden = $('crdReset').hidden; // the foot (chips, count, Reset) only while something narrows the list
       const qw = words(state.q);
 
       const list = data.decks

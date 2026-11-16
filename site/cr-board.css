@@ -1,0 +1,905 @@
+/* ============================================================
+   /clash-royale/leaderboard (Nov 14 2026). On top of codm-banner.css + codm-tools.css (banner, .ct-sec rhythm, --codm-side),
+   coc-villager.css (the Golden Knight's bubble), cr.css (titles, keys, rarity frames) and cr-decks.css (the finder console
+   .crd-find, .crd-st chips, .crd-pc picker, .crd-chip, .crd-card + .crd-cost for the hand).
+   The CoC recipe: raised rows in one sunken well, a grey key when picked, ONE red key a drawer (Copy deck).
+   Type: player names in Sora (they're any script + emoji, Orbitron has no CJK), numbers + deck names in Orbitron Title,
+   small labels Oxanium. Green / red only carry data (form, climb, a deck's win rate), never a border.
+   ============================================================ */
+.clb-find {
+  --win: #66cf98;
+}
+.clb-fail {
+  margin: 0;
+  padding: 18px;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+  color: #a3a5ab;
+  font: 400 13.5px/1.5 'Sora', sans-serif;
+  list-style: none;
+}
+.clb-fn:not(:empty) {
+  min-width: 20px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--lb-red);
+  color: #fff;
+  font-size: 10px;
+}
+/* the picker's count: how many players' last deck has the card */
+.clb-pick .crd-pc {
+  padding-bottom: 14px;
+}
+.clb-pc-n {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  left: 0;
+  color: #8d8f95;
+  font: 700 9.5px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.crd-pc[data-s='with'] .clb-pc-n {
+  color: #fff;
+}
+.clb-chip {
+  padding-left: 12px;
+}
+
+/* ============================================================
+   THE LADDER: a sunken well of raised rows. Desktop columns = rank | player | form | rating | last deck | chevron;
+   the head row shares them. A row's whole face is one button (.clb-hit, stretched under everything) that opens its drawer;
+   the clan name sits above it as its own button.
+   ============================================================ */
+.clb-list,
+.clb-head {
+  --cols: 62px minmax(150px, 1fr) 76px 84px 262px 22px;
+}
+.clb-head {
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: 14px;
+  padding: 0 20px 8px 18px;
+  color: #6d7078;
+  font: 700 9.5px/1 'Oxanium', sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.clb-head span:first-child {
+  text-align: center;
+}
+.clb-h-elo {
+  text-align: right;
+}
+.clb-head[hidden],
+.clb-list[hidden],
+.clb-pager[hidden] {
+  display: none;
+}
+.clb-list {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.clb-row {
+  position: relative;
+  border-radius: 4px;
+  background: var(--lb-row);
+  box-shadow: var(--lb-row-ring);
+  transition: background-color 0.15s ease;
+}
+.clb-row.is-open {
+  background: var(--lb-box);
+  box-shadow: var(--lb-shadow);
+}
+.clb-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 8px 14px 8px 12px;
+}
+.clb-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.clb-hit:focus-visible {
+  outline: 2px solid #e6e8ec;
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .clb-row:not(.is-open):hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .clb-row:hover .clb-chev {
+    color: #e6e8ec;
+  }
+}
+.clb-line > :not(.clb-hit) {
+  position: relative;
+  pointer-events: none; /* clicks fall through to the row's button... */
+}
+.clb-line .clb-clanl {
+  pointer-events: auto; /* ...except the clan's own */
+  z-index: 1;
+}
+
+.clb-rank {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  color: #8d9098;
+  font: 900 14px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.clb-rank b {
+  font: inherit;
+}
+.clb-rank.is-top {
+  color: #fff;
+  font-size: 17px;
+}
+.clb-rank svg {
+  width: 13px;
+  height: 10px;
+  fill: #fff;
+}
+.clb-who {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-width: 0;
+}
+.clb-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: #fff;
+  font: 700 14px/1.2 'Sora', sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clb-clanl,
+.clb-noclan {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8d9098;
+  font: 500 12px/1.2 'Sora', sans-serif;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clb-clanl {
+  cursor: pointer;
+}
+.clb-clanl:hover {
+  color: #e6e8ec;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 3px;
+}
+.clb-clanl:focus-visible {
+  outline: 2px solid #e6e8ec;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.clb-noclan {
+  color: #55585f;
+}
+
+/* form: the newest 10 decided ranked games, newest on the left; a win rises from the midline, a loss drops below it */
+.clb-form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+}
+.clb-form::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.clb-form i {
+  position: relative;
+  flex: none;
+  width: 5px;
+  height: 11px;
+  border-radius: 1.5px;
+}
+.clb-form i.is-w {
+  transform: translateY(-5.5px);
+  background: #66cf98;
+}
+.clb-form i.is-l {
+  transform: translateY(5.5px);
+  background: var(--lb-red-text);
+  opacity: 0.85;
+}
+.clb-elo {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+}
+.clb-elo b {
+  color: #fff;
+  font: 900 15px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.clb-climb,
+.clb-facts b.is-up,
+.clb-facts b.is-down,
+.clb-d-meta b {
+  font: 800 11px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.clb-climb {
+  color: #6d7078;
+}
+.is-up {
+  color: #66cf98 !important;
+}
+.is-down {
+  color: var(--lb-red-text) !important;
+}
+/* the sort in use gets its column lit */
+.clb-list[data-sort='climb'] .clb-climb {
+  padding: 3px 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* the last deck, 8 thumbnails (rarity rims from cr.css, thinner) */
+.clb-strip {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+}
+.clb-strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  --rw: 1px;
+  --gw: 3px;
+}
+.clb-strip--none {
+  display: block;
+  color: #55585f;
+  font: 500 11.5px/1.3 'Sora', sans-serif;
+}
+.clb-chev {
+  display: grid;
+  place-items: center;
+  color: #6d7078;
+  transition: transform 0.2s var(--lb-ease), color 0.15s ease;
+}
+.clb-chev svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.clb-row.is-open .clb-chev {
+  transform: rotate(180deg);
+  color: #fff;
+}
+
+/* ---- the drawer: tag + clan, the hand in a well beside what the deck is, the player's log, then the keys ---- */
+.clb-drawer {
+  display: grid;
+  gap: 14px;
+  margin: 0 12px;
+  padding: 14px 0 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  animation: clb-open 0.26s var(--lb-ease);
+}
+@keyframes clb-open {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+.clb-d-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: #8d9098;
+  font: 500 12px/1 'Sora', sans-serif;
+}
+.clb-d-tag {
+  color: #c4c6cc;
+  font: 700 11px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  letter-spacing: 0.04em;
+}
+/* desktop: the hand with its keys under it on the left, what the deck is + the player's log on the right */
+.clb-d-body {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  grid-template-areas: 'hand side' 'keys side';
+  grid-template-rows: auto 1fr;
+  gap: 14px 24px;
+  align-items: start;
+}
+.clb-d-body > .clb-hand { grid-area: hand; }
+.clb-d-body > .clb-d-side { grid-area: side; }
+.clb-d-body > .clb-d-keys { grid-area: keys; }
+.clb-hand {
+  container: hand / inline-size;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px 6px;
+  margin: 0;
+  padding: 12px 12px 6px;
+  list-style: none;
+  border-radius: var(--lb-r);
+  background: radial-gradient(120% 70% at 50% 0%, rgba(194, 59, 59, 0.12), rgba(194, 59, 59, 0) 65%), var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.clb-hand li {
+  animation: clb-deal 0.4s var(--lb-ease) both;
+  animation-delay: calc(var(--i) * 35ms);
+}
+@keyframes clb-deal {
+  from { opacity: 0; transform: translateY(-14px) rotate(-6deg); }
+}
+.clb-hand .crd-cost {
+  font-size: 12px;
+}
+.clb-d-side {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+.clb-d-name {
+  color: #fff;
+  font: 800 19px/1.15 'Orbitron Title', 'Oxanium', sans-serif;
+  text-transform: uppercase;
+}
+.clb-d-var {
+  color: #8d9098;
+  font: 500 12.5px/1.45 'Sora', sans-serif;
+}
+.clb-d-meta {
+  color: #c4c6cc;
+  font: 400 13px/1.55 'Sora', sans-serif;
+}
+.clb-d-meta b {
+  font-size: 13px;
+}
+.clb-d-meta a {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 3px;
+}
+.clb-d-meta a:hover {
+  text-decoration-color: #fff;
+}
+.clb-d-meta--off {
+  color: #8d9098;
+}
+.clb-d-none {
+  color: #a3a5ab;
+  font: 400 13px/1.55 'Sora', sans-serif;
+}
+/* "N others played this exact deck" = a quiet well key that filters the ladder to them */
+.clb-twins {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  padding: 9px 14px 9px 10px;
+  border: 2px solid var(--lb-edge);
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+  color: #a3a5ab;
+  font: 400 12.5px/1.3 'Sora', sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.clb-twins b {
+  color: #fff;
+  font-weight: 600;
+}
+.clb-twins svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.clb-twins:hover {
+  color: #e6e8ec;
+}
+.clb-twins:focus-visible {
+  outline: 2px solid #e6e8ec;
+  outline-offset: 2px;
+}
+.clb-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.clb-facts dt {
+  color: #6d7078;
+  font: 700 9px/1 'Oxanium', sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.clb-facts dd {
+  display: grid;
+  gap: 5px;
+  margin: 7px 0 0;
+}
+.clb-facts b {
+  color: #fff;
+  font: 900 16px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.clb-facts b.is-up,
+.clb-facts b.is-down {
+  font-size: 16px;
+}
+.clb-facts small {
+  color: #7d8088;
+  font: 400 11px/1.3 'Sora', sans-serif;
+}
+.clb-d-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.clb-d-keys .cr-key {
+  height: 42px;
+}
+.clb-copy {
+  min-width: 150px;
+}
+.clb-pen {
+  width: 42px;
+  padding: 0;
+}
+.clb-tagkey svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---- the pager: ‹ 1 … 4 5 6 … 20 ›, the picked page = the grey raised key, "51–100 of 1,000" on the right ---- */
+.clb-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+.clb-pg {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: 2px solid var(--lb-edge);
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+  color: #a3a5ab;
+  font: 800 12px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.clb-pg:hover:not(:disabled) {
+  color: #fff;
+}
+.clb-pg[aria-pressed='true'] {
+  background: var(--lb-raise);
+  box-shadow: var(--lb-btn);
+  color: #fff;
+}
+.clb-pg:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.clb-pg svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.clb-pg:focus-visible {
+  outline: 2px solid #e6e8ec;
+  outline-offset: 2px;
+}
+.clb-pg-gap {
+  padding: 0 2px;
+  color: #55585f;
+}
+.clb-pg-of {
+  margin-left: auto;
+  color: #7d8088;
+  font: 500 12px/1 'Sora', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   THE CLIMB: the lobby's bar graph (cr-lobby.css .crx) turned on its side of the ladder: rating across, players up.
+   The top 10 / 100 / 1,000 start lines run over the plot with their rating; a bar = its players in the ladder.
+   ============================================================ */
+.clm {
+  --ph: 220px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 58px 18px 12px 10px;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.clm-y {
+  position: relative;
+  height: var(--ph);
+}
+.clm-y span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  color: #6d7078;
+  font: 700 10px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.clm-y .clm-unit {
+  top: -48px;
+  right: auto;
+  left: 0;
+  transform: none;
+  color: #8d9098;
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.clm-area {
+  position: relative;
+  min-width: 0;
+}
+.clm-grid,
+.clm-cuts {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--ph);
+  pointer-events: none;
+}
+.clm-grid i {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.clm-grid i:first-child {
+  background: rgba(255, 255, 255, 0.18);
+}
+.clm-bars {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 0 2px;
+  height: var(--ph);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clm-bar {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 3px 3px 0 0;
+  background: none;
+  cursor: pointer;
+}
+.clm-bar:disabled {
+  cursor: default;
+}
+.clm-bar i {
+  display: block;
+  width: 100%;
+  height: var(--h);
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, #6a6d75, #3b3e45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: filter 0.15s ease;
+}
+.clm-bar:disabled i {
+  min-height: 0;
+}
+@media (hover: hover) {
+  .clm-bar:not(:disabled):hover { background: rgba(255, 255, 255, 0.04); }
+  .clm-bar:not(:disabled):hover i { background: linear-gradient(180deg, #f2f3f5, #a9acb3); }
+}
+.clm-bar:focus-visible {
+  outline: 2px solid var(--lb-red-text);
+  outline-offset: 1px;
+}
+/* a start line: dashed from the plot's top to its floor, its label above the plot (two rows so neighbours never collide) */
+.clm-cut {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed rgba(255, 255, 255, 0.4);
+}
+.clm-cut b,
+.clm-cut small {
+  position: absolute;
+  left: 0;
+  white-space: nowrap;
+}
+.clm-cut b {
+  top: calc(-20px - var(--row) * 22px);
+  transform: translateX(-50%);
+  color: #e6e8ec;
+  font: 700 9px/1 'Oxanium', sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.clm-cut small {
+  top: calc(-9px - var(--row) * 22px);
+  transform: translateX(-50%);
+  color: #fff;
+  font: 900 10px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.clm-cut.is-start b,
+.clm-cut.is-start small {
+  transform: translateX(-4px);
+}
+.clm-cut.is-end b,
+.clm-cut.is-end small {
+  transform: translateX(calc(-100% + 4px));
+}
+.clm-cut.is-one {
+  border-left-style: solid;
+  border-left-color: rgba(255, 255, 255, 0.7);
+}
+.clm-x {
+  position: relative;
+  height: 24px;
+  margin-top: 8px;
+}
+.clm-x span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: #6d7078;
+  font: 700 10px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   CLANS AT THE TOP: raised boxes, 3 a row. Count | name + best + average; under them a dot per member along #1 → #last.
+   ============================================================ */
+.clc {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clc-box {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-areas: 'n id' 'spread spread';
+  align-items: center;
+  gap: 14px 14px;
+  width: 100%;
+  height: 100%;
+  padding: 14px 16px 12px 12px;
+  border: 2px solid var(--lb-edge);
+  border-radius: var(--lb-r);
+  background: var(--lb-box);
+  box-shadow: var(--lb-shadow);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.clc-box:hover {
+  background: var(--lb-box-hover);
+  box-shadow: var(--lb-shadow-hover);
+}
+.clc-box:focus-visible {
+  outline: 2px solid #e6e8ec;
+  outline-offset: 2px;
+}
+.clc-n {
+  grid-area: n;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 10px 0 9px;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.clc-n b {
+  color: #fff;
+  font: 900 22px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.clc-n small {
+  color: #7d8088;
+  font: 700 8px/1 'Oxanium', sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.clc-id {
+  grid-area: id;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.clc-id small {
+  color: #6d7078;
+  font: 700 9px/1 'Oxanium', sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.clc-id b {
+  overflow: hidden;
+  color: #fff;
+  font: 700 15px/1.2 'Sora', sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clc-id > span {
+  color: #8d9098;
+  font: 500 12px/1 'Sora', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.clc-spread {
+  grid-area: spread;
+  display: grid;
+  gap: 6px;
+}
+.clc-track {
+  position: relative;
+  height: 12px;
+  margin: 0 4px;
+}
+.clc-track::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -4px;
+  left: -4px;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.clc-track i {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #e6e8ec;
+  opacity: 0.55;
+}
+.clc-ends {
+  display: flex;
+  justify-content: space-between;
+  color: #55585f;
+  font: 700 9px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* no form in the data at all (an older cr-top.json): the column goes */
+.clb-noform .clb-list,
+.clb-noform .clb-head { --cols: 62px minmax(150px, 1fr) 84px 262px 22px; }
+.clb-noform .clb-form,
+.clb-noform .clb-h-form { display: none; }
+
+/* ---- WIDTHS ---- */
+@media (max-width: 1280px) {
+  .clb-list,
+  .clb-head { --cols: 54px minmax(140px, 1fr) 70px 80px 214px 20px; gap: 12px; }
+  .clb-line { gap: 12px; }
+  .clc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .clc > :nth-child(n + 7) { display: none; }
+}
+@media (max-width: 1100px) {
+  /* the form column goes first (the drawer still has the record) */
+  .clb-list,
+  .clb-head { --cols: 50px minmax(120px, 1fr) 80px 214px 20px; }
+  .clb-head .clb-h-form,
+  .clb-line .clb-form { display: none; }
+  .clb-d-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'hand' 'side' 'keys'; grid-template-rows: none; }
+  .clb-hand { max-width: 560px; }
+}
+@media (max-width: 970px) {
+  /* phones + tablets: rank | name + clan | rating on top, the deck across the row under them */
+  .clb-head { display: none; }
+  .clb-list { padding: 4px; }
+  .clb-line {
+    grid-template-columns: 40px minmax(0, 1fr) auto 18px;
+    grid-template-areas: 'rank who elo chev' 'rank deck deck deck';
+    gap: 8px 10px;
+    padding: 10px 10px 10px 6px;
+  }
+  .clb-rank { grid-area: rank; align-self: start; padding-top: 4px; font-size: 13px; }
+  .clb-rank.is-top { font-size: 15px; }
+  .clb-who { grid-area: who; }
+  .clb-elo { grid-area: elo; }
+  .clb-chev { grid-area: chev; }
+  .clb-strip { grid-area: deck; gap: 4px; max-width: 360px; }
+  .clb-name { font-size: 13.5px; }
+  .clb-elo b { font-size: 14px; }
+  .clb-drawer { margin: 0 10px; padding: 12px 0 14px; }
+  .clb-hand { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 10px; padding: 10px 14px 6px; max-width: 420px; }
+  .clb-hand .crd-cost { font-size: 13px; }
+  .clb-d-name { font-size: 17px; }
+  .clb-facts { gap: 14px 22px; }
+  .clb-d-keys .cr-key { flex: none; }
+  .clb-copy { flex: 1 1 auto !important; }
+  .clb-pg-of { flex-basis: 100%; margin: 4px 0 0; }
+
+  .clm { --ph: 170px; grid-template-columns: 30px minmax(0, 1fr); gap: 0 6px; padding: 56px 12px 8px 6px; }
+  .clm-y span, .clm-x span { font-size: 9px; }
+  .clm-bars { gap: 0 1px; }
+  .clm-y .clm-unit { display: none; } /* it ran into the Top 1,000 label; the bubble says what the bars count */
+  .clm-cut.is-one b,
+  .clm-cut.is-one small { display: none; } /* No. 1 keeps its line; its label crowded Top 100's */
+
+  .clc { grid-template-columns: minmax(0, 1fr); }
+  .clc > :nth-child(n + 7) { display: block; }
+  .clc > :nth-child(n + 6) { display: none; }
+}
+@media (max-width: 520px) {
+  .clb-tagkey span { display: none; }
+  .clb-tagkey { width: 42px; padding: 0; }
+  .clb-pg { min-width: 36px; height: 36px; padding: 0 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clb-row, .clb-chev, .clb-twins, .clb-pg, .clm-bar i, .clc-box { transition: none; }
+  .clb-drawer, .clb-hand li { animation: none; }
+}

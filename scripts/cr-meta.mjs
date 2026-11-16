@@ -4,7 +4,7 @@
 //   data/cr/YYYY-MM-DD.json  one run's counts (private, outside site/; the last 7 are kept)
 //   site/cr-decks.json       7-day totals, decks with >= FLOOR games
 //   site/cr-cards.json       every card (from /cards) + its 7-day usage
-//   site/cr-top.json         top 10 players + the deck of their latest ranked battle + recent ranked win rate
+//   site/cr-top.json         the top 1,000 (Leaderboard page): rank, rating, clan, latest ranked deck, record, form, climb
 //
 // Run daily by .github/workflows/cr-meta.yml. Key = the CR_API_KEY secret; calls go
 // through RoyaleAPI's proxy (45.79.218.79 is the IP registered on the key).
@@ -183,23 +183,33 @@ const towers = (cardList.supportItems || []).map((t) => {
   return { id: t.id, name: t.name, rarity: t.rarity, icon: icon(t.iconUrls?.medium), games: s[0], winRate: rate(s[1], s[0]), usage: pct(s[0]) };
 });
 
-// Top 10 + the deck of each one's newest ranked battle + their win rate over the ranked games in that same
-// log (up to 30 battles, draws left out; no extra calls). games 0 = no ranked game, the page hides the rate.
-const top = players.slice(0, 10).map((p) => {
+// The whole top 1,000 (the Leaderboard page, /clash-royale/leaderboard, Nov 14 2026; was the lobby's top 10), each with what
+// their own log says (up to 30 battles, no extra calls): the deck of their newest ranked battle, their ranked record (draws
+// left out; games 0 = no ranked game, the page hides it), form = W / L of the newest 10 decided ranked games (newest first),
+// climb = rating now minus their rating before the oldest ranked game in the log (over `span` ranked games), seen = when
+// their newest ranked game was played.
+const top = players.map((p) => {
   const ranked = (logs.get(p.tag) || []).filter((b) => b.type === 'pathOfLegend' && b.team.length === 1 && b.opponent.length === 1);
   const last = ranked[0]?.team[0];
   const decided = ranked.filter((b) => b.team[0].crowns !== b.opponent[0].crowns);
-  const wins = decided.filter((b) => b.team[0].crowns > b.opponent[0].crowns).length;
+  const won = (b) => b.team[0].crowns > b.opponent[0].crowns;
+  const start = ranked.at(-1)?.team[0]?.startingTrophies;
   return {
     rank: p.rank,
     tag: p.tag,
     name: p.name,
     elo: p.eloRating,
+    level: p.expLevel || 0,
     clan: p.clan?.name || '',
+    clanTag: p.clan?.tag || '',
     deck: last ? last.cards.map((c) => (c.evolutionLevel ? [c.id, c.evolutionLevel] : [c.id])) : null,
     tower: last?.supportCards?.[0]?.id || 0,
     games: decided.length,
-    wins
+    wins: decided.filter(won).length,
+    form: decided.slice(0, 10).map((b) => (won(b) ? 'W' : 'L')).join(''),
+    climb: Number.isFinite(start) && Number.isFinite(p.eloRating) ? p.eloRating - start : null,
+    span: ranked.length,
+    seen: ranked[0] ? when(ranked[0].battleTime).toISOString().slice(0, 16) + 'Z' : null
   };
 });
 

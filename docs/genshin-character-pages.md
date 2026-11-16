@@ -5,7 +5,7 @@ Read this before touching `scripts/genshin-characters.py`, `scripts/genshin-buil
 `site/genshin-character.css/.js` or anything in `site/genshin-impact/characters/`.
 The design history (why the page looks the way it does) is in git: `docs/genshin-handoff.md` before Oct 28 2026, section 7 page 9.
 
-**Status (Nov 4 2026):** 70 pages exist: Cryo (21), Pyro (18), Geo (14) and Hydro (17), drafts waiting on Adrian's check. **He names the next element; section 0 is the recipe, using Pyro as the example.** Adrian's rule: every page must look
+**Status (Nov 14 2026):** all 120 elemental characters have pages: Cryo (21), Pyro (18), Geo (14), Hydro (17), Anemo (19), Dendro (12) and Electro (19), drafts waiting on Adrian's check. Only the Traveler is left (needs its own design). **He names the next element; section 0 is the recipe, using Pyro as the example.** Adrian's rule: every page must look
 and read like **Kamisato Ayaka's** (`/genshin-impact/characters/kamisato-ayaka`, entry in `scripts/genshin-builds.json`): same blocks,
 same amount of content, same voice. He rolls out one element at a time and names the next one himself; never generate
 characters he hasn't asked for. No Traveler page yet.
@@ -62,6 +62,10 @@ generated all 18 without a build and the page checks passed, so no kit should br
 **Geo's lessons (Nov 4 2026):** check every candidate weapon against the wiki *before* drafting (the 14 Geo entries needed no source fixes). `videos` can crash on a bad YouTube reply (Zhongli): rerun it. Zy0x has no guide for Illuga or Noelle. His Albedo guide (v2.3) predates the Hexerei rework; his Zhongli one is v2.4. The generator now reads the Nod-Krai wording of C3/C5 (`Elemental Skill X`, `X increases by 3 Levels`).
 
 **Hydro (Nov 4 2026):** Zy0x has no guide for Aino, Barbara, Candace, Columbina (only an early-access review, `e6BR9xNlRqg`) or Dahlia. Dahlia is male in the game text. KQM's Tartaglia guide is v4.0 and Barbara's v3.2. The generator also reads "the Elemental Skill X" now (Vodyanitsa). Only Columbina, Linnea and Zibai convert Hydro Crystallize; Aino does not.
+
+**Dendro (Nov 14 2026):** all 12 drafted from KQM quick guides (teams in the builds come from them). Zy0x has no Collei video at all. Six KQM guides are old (Alhaitham 4.7, Kirara/Tighnari/Yaoyao 4.0, Emilie 5.4, Kinich 5.6): their picks miss newer sets and teammates. The weapon sources the wiki corrected: Wolf-Fang is Battle Pass; Blackmarrow Lantern and Mappa Mare are Forging; Dialogues of the Desert Sages and Etherlight Spindlelute are Event. Varka's C3/C5 say "Increases Elemental Skill X Level by 3": the generator reads that now (Varka had 0 chips before). No E: drive on this machine: `check` now keeps Chrome's profile in the system temp folder.
+
+**Electro (Nov 14 2026):** all 19 drafted from KQM quick guides (KQM's slugs are `sara-quickguide`, `shinobu-quickguide`, `raiden-quickguide`, `yae-quickguide`). Lisa's guide lists teammates per slot instead of teams, so her 4 teams are built from those lists; Dori's guide has only 2 roster-legal teams, the third (Nahida, Furina, Fischl) is from Game8. Zy0x has no Alyosha or Sethos video. Old guides: Sara 3.2, Dori/Fischl 4.0, Razor 4.1, Cyno 4.2, Sethos 4.7. Old kits changed: Fischl and Razor are Hexerei (after their Witch's Homework quests), Beidou, Cyno and Yae get Stellar-Conduct bonuses in a Polestar Field; the Fischl and Razor guides predate that. Weapon names: "The Catch" is stored with its quotes (`"\"The Catch\""`); Lion's Roar is a Wish weapon, not craftable. Tier rule, counted on the page character's teammates: one 5★ = Budget, two or more = Premium (Kinich's Iansan team was fixed to Budget).
 
 **Still waiting on Adrian from Pyro:** all 18 drafts have `"checked": ""`. Amber, Gaming, Klee and Xinyan have no video.
 
@@ -308,7 +312,7 @@ Preview with `python _tools/serve.py` (from the outer `Downloads/parcore.com` fo
 
 ## 6. Rollout
 
-One element at a time, on Adrian's word: Cryo, Pyro, Geo and Hydro done (Nov 4 2026, all waiting on his check); he names the next. Section 0 is the recipe for any element.
+One element at a time, on Adrian's word: Cryo, Pyro, Geo and Hydro done (Nov 4 2026), Anemo, Dendro and Electro (Nov 14 2026), all waiting on his check. Every elemental character now has a page; the Traveler is the only one left. Section 0 is the recipe for any element.
 
 Faces go through `GI.charHref`: a character with a page links there, one without opens the list's search. Characters list, Lobby, Nations, Enemies, Artifacts, Endgame and the
 Banners' 4★ names are links. On Birthdays and Reruns the face keeps its job (spotlight, row) and a "Character page" key appears inside. Farm faces stay as they are

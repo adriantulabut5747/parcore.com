@@ -115,12 +115,14 @@
       draw();
     });
     let noteT;
+    // a warning ("deck is full", "slots taken") shows for a moment in the deck's own line, under its name (Nov 13 2026: the
+    // banner's fact strip that held it is gone)
     function note(t) {
-      $('cbCountSub').textContent = t;
-      $('cbCountSub').classList.add('is-warn');
+      $('crbVar').textContent = t;
+      $('crbVar').classList.add('is-warn');
       clearTimeout(noteT);
       noteT = setTimeout(() => {
-        $('cbCountSub').classList.remove('is-warn');
+        $('crbVar').classList.remove('is-warn');
         draw();
       }, 2400);
     }
@@ -229,10 +231,9 @@
       // name + numbers
       const full = deck.length === 8;
       $('crbName').textContent = full ? CR.name(ordered, byId).name : 'New deck';
-      $('crbVar').textContent = full ? CR.specials(ordered, byId).join(' · ') || 'No evolutions' : `Add ${8 - deck.length} more card${deck.length === 7 ? '' : 's'}`;
+      if (!$('crbVar').classList.contains('is-warn'))
+        $('crbVar').textContent = full ? CR.specials(ordered, byId).join(' · ') || 'No evolutions' : `Add ${8 - deck.length} more card${deck.length === 7 ? '' : 's'}`;
       const avg = CR.avgElixir(ordered, byId);
-      $('cbCount').textContent = deck.length + ' / 8';
-      if (!$('cbCountSub').classList.contains('is-warn')) $('cbCountSub').textContent = full ? 'Ready to copy' : 'Tap a card to add it';
       $('cbAvg').textContent = deck.length ? avg.toFixed(1) : '–';
       $('cbCycle').textContent = deck.length >= 4 ? CR.cycle(ordered, byId) : '–';
       const bins = Array(7).fill(0);

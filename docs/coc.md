@@ -133,7 +133,7 @@ quiet %, no bars. The board = one box, 1-5 | 6-10 (phones one column), arrows = 
 FAQ = `.qa` in coc-lobby.css (no longer the TH pages' `.t18-faq`): `<details name="qa">` (one open at a
 time, no script). Left column = title + the shared **feedback box**, sticky on desktop (`.qa` is `overflow: clip`,
 not hidden: hidden breaks sticky); phones = questions, then the box; answers open instantly + fade on phones (a
-height animation stuttered). **Feedback box (Oct 24 2026), any page:** `<div data-feedback></div>` -> 11layout.js
+height animation stuttered). **Feedback box (Oct 24 2026), any page** (Nov 13 2026, Adrian: no NEW pages get a feedback box or FAQ / "Ask the guide" section, on any game; existing ones stay until he says): `<div data-feedback></div>` -> 11layout.js
 "FEEDBACK BOX" builds the form (Suggestion default / Rate us (red stars) / Report a bug) and sends it to Firestore
 `feedback` with the page path; look = 11layout.css "FEEDBACK BOX"; Firebase loads only when the form is touched.
 Home and /coc/ use it.

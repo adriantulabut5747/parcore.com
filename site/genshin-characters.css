@@ -120,9 +120,9 @@
   /* Most wish cards are partly transparent, so this backing shows through: the game's
      purple / gold, but deep, so it sits on the dark ground (never a bright pastel box). */
   background: linear-gradient(160deg, #4a3c68, #211b30);
-  box-shadow: var(--lb-shadow);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 12px 22px -10px rgba(0, 0, 0, 0.9);
   outline: none;
-  transition: transform 0.25s var(--gi-ease), border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.25s var(--gi-ease), box-shadow 0.25s ease;
 }
 .ch-card.r5 { background: linear-gradient(160deg, #6a4c2a, #2b2014); }
 .ch-art {
@@ -145,6 +145,19 @@
   pointer-events: none;
   background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.2) 50%, transparent 65%);
   transform: translateX(-130%);
+}
+/* RAISED (Nov 13 2026): the art covers the box's own inset light, so the card read as
+   sunken. This rim sits over the art: the key recipe (bright top line, faint light ring,
+   dark 3px ledge at the bottom), so every card is a lifted key, not a hole. */
+.ch-card::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.16), inset 0 -4px 0 rgba(0, 0, 0, 0.38);
+  transition: box-shadow 0.25s ease;
 }
 .ch-els { position: absolute; z-index: 2; top: 6px; left: 6px; display: flex; align-items: center; gap: 3px; }
 .ch-els img { width: 22px; height: 22px; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8)); }
@@ -171,9 +184,12 @@
 .ch-stars { display: block; margin-top: 3px; font-size: 10px; line-height: 1; letter-spacing: 1px; color: #f1c95f; }
 .ch-info { display: block; max-height: 0; overflow: hidden; opacity: 0; font-size: 10.5px; line-height: 1.35; color: #c4c7cd; transition: max-height 0.3s var(--gi-ease), opacity 0.2s ease, margin 0.3s var(--gi-ease); }
 
+/* Hover (Nov 13 2026: no red border): the card lifts, its shadow deepens, the rim brightens. */
 .ch-card:hover,
 .ch-card:focus-visible,
-.ch-card:focus-within { border-color: rgba(var(--gi-acc-rgb), 0.6); box-shadow: var(--lb-shadow-hover); }
+.ch-card:focus-within { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55), 0 22px 34px -12px rgba(0, 0, 0, 0.95); }
+.ch-card:hover::after,
+.ch-card:focus-within::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.26), inset 0 -4px 0 rgba(0, 0, 0, 0.38); }
 .ch-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* The whole card is the link once the character has a page. */
 .ch-link { position: absolute; inset: 0; z-index: 4; border-radius: inherit; }
@@ -184,7 +200,7 @@
 .ch-card:focus-within .ch-info { max-height: 64px; margin-top: 5px; opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .ch-card:hover,
-  .ch-card:focus-within { transform: translateY(-3px); }
+  .ch-card:focus-within { transform: translateY(-5px); }
   .ch-card:hover .ch-art,
   .ch-card:focus-within .ch-art { transform: scale(1.05); }
   .ch-card:hover::before,

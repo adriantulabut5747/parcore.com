@@ -1,0 +1,1263 @@
+/* ============================================================
+   /clash-royale/cards (Nov 13 2026). On top of codm-banner.css + codm-tools.css (banner, .ct-sec rhythm, --codm-side),
+   coc-villager.css (the Golden Knight's bubble), cr.css (titles, keys, rarity frames, FAQ) and cr-decks.css (the finder
+   console .crd-find, .crd-st chips, .crd-cost drops, .crd-edit square keys). The CoC recipe throughout: raised boxes,
+   sunken wells, grey key when picked, ONE red key a section (the panel's "Every deck with it").
+   Verdict colours = the Decks page's: green edge = winning even at the low end of the 95% range, red = losing even at the
+   high end, none = too close to call. Text sizes / fonts follow the lobby: Orbitron Title for names + numbers, Oxanium
+   for small labels, Sora for sentences.
+   ============================================================ */
+.crc-find,
+.crc-dlg {
+  --win: #3a9d6a;
+  --win-text: #66cf98;
+  --loss-text: var(--lb-red-text);
+}
+.crc-fail {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 18px;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+  color: #a3a5ab;
+  font: 400 13.5px/1.5 'Sora', sans-serif;
+  list-style: none;
+}
+
+/* ---- the finder: view switch beside the search (a well, the picked side raised), rarity gems, the colour key ---- */
+.crc-view {
+  flex: none;
+  display: flex;
+  height: 46px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.crc-vk {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: #8d8f95;
+  font: 700 11px/1 'Oxanium', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.crc-vk svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.crc-vk:hover {
+  color: #e6e8ec;
+}
+.crc-vk[aria-pressed='true'] {
+  border-color: var(--lb-edge);
+  background: var(--lb-raise);
+  box-shadow: var(--lb-btn);
+  color: #fff;
+}
+.crc-vk:focus-visible {
+  outline: 2px solid #e6e8ec;
+  outline-offset: 1px;
+}
+/* the Filters key (Nov 13 2026, Adrian: "hide it"): the sort + filter rows fold under it; a red count = filters on */
+.crc-fbtn[aria-expanded='true'] {
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+#crcFN:not(:empty) {
+  min-width: 20px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--lb-red);
+  color: #fff;
+  font-size: 10px;
+}
+.crc-filters {
+  display: grid;
+  gap: 12px;
+}
+.crc-filters[hidden] {
+  display: none;
+}
+/* phones: the Grid / Table pair becomes one tick key (Nov 13 2026, Adrian): off = a hollow box, on = a red tick */
+.crc-vt {
+  display: none;
+  position: relative;
+}
+.crc-vt svg {
+  width: 17px;
+  height: 17px;
+}
+.crc-vt-tick {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid #6d7078;
+  border-radius: 3px;
+}
+.crc-vt[aria-pressed='true'] {
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+  color: #fff;
+}
+.crc-vt[aria-pressed='true'] .crc-vt-tick {
+  border-color: var(--lb-red-edge);
+  background: var(--lb-red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.5l4.5-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+@media (max-width: 970px) {
+  .crc-view { display: none; }
+  .crc-vt { display: inline-flex; }
+}
+html body .crc-find .crc-vt {
+  width: 46px;
+  min-width: 46px;
+  padding: 0;
+}
+/* the rarity's own colour, as a small gem (cr.css RARITY FRAMES' rims) */
+.crc-gem {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  border-radius: 1px;
+  background: #9ea3ab;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+.crc-gem[data-r='rare'] { background: #ff9a2e; }
+.crc-gem[data-r='epic'] { background: #c561ff; }
+.crc-gem[data-r='legendary'] { background: linear-gradient(135deg, #b9f1ff, #ff9ee6); }
+.crc-gem[data-r='champion'] { background: #ffe08f; }
+.crc-cost .crd-st {
+  min-width: 44px;
+  justify-content: center;
+  font-family: 'Orbitron Title', 'Oxanium', sans-serif;
+  font-size: 12px;
+}
+.crc-cost .crd-st:first-child {
+  font-family: 'Oxanium', sans-serif;
+  font-size: 11px;
+}
+
+/* ============================================================
+   THE GRID: one raised tile a card (art in a sunken mat, name + usage rank, usage | win rate, a usage meter)
+   ============================================================ */
+.crc-grid {
+  --win: #3a9d6a;
+  --win-text: #66cf98;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crc-grid[hidden],
+.crc-tabwrap[hidden] {
+  display: none;
+}
+.crc-c {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 8px 10px;
+  border: 2px solid var(--lb-edge);
+  border-radius: var(--lb-r);
+  background: var(--lb-box);
+  box-shadow: var(--lb-shadow);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.22s var(--lb-ease), background-color 0.2s ease, box-shadow 0.2s ease;
+}
+@media (hover: hover) {
+  .crc-c:hover {
+    z-index: 1;
+    transform: translateY(-3px);
+    background: var(--lb-box-hover);
+    box-shadow: var(--lb-shadow-hover);
+  }
+  .crc-c:hover img[data-r] { --lit: 1.14; }
+}
+.crc-c:focus-visible {
+  outline: 2px solid var(--lb-red-text);
+  outline-offset: 2px;
+}
+.crc-art {
+  position: relative;
+  display: block;
+  padding: 10px 16px 6px;
+  border-radius: var(--lb-r);
+  background: radial-gradient(120% 70% at 50% 0%, rgba(194, 59, 59, 0.12), rgba(194, 59, 59, 0) 65%), var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.crc-pic {
+  position: relative;
+  display: block;
+}
+.crc-pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: filter 0.18s ease;
+  -webkit-user-drag: none;
+}
+.crc-c img[data-r] { --rw: 1.5px; --gw: 5px; }
+.crc-c .crd-cost {
+  font-size: 13px;
+}
+.crc-tags {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  gap: 3px;
+  justify-items: end;
+}
+.crc-tag {
+  padding: 3px 5px 2px;
+  border-radius: 3px;
+  background: rgba(10, 10, 12, 0.85);
+  font: 800 7.5px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.crc-tag--evo {
+  color: #e9a6ff;
+  box-shadow: inset 0 0 0 1px rgba(206, 66, 255, 0.55);
+}
+.crc-tag--hero {
+  color: #ffdd73;
+  box-shadow: inset 0 0 0 1px rgba(255, 186, 30, 0.55);
+}
+.crc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 2px;
+}
+.crc-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #fff;
+  font: 800 12.5px/1.15 'Orbitron Title', 'Oxanium', sans-serif;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.crc-rank {
+  flex: none;
+  color: #6d7078;
+  font: 700 10px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.crc-nums {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 0 2px;
+}
+.crc-nums > span {
+  display: grid;
+  gap: 4px;
+}
+.crc-wr {
+  justify-items: end;
+}
+.crc-nums small {
+  color: #7d8088;
+  font: 700 8.5px/1 'Oxanium', sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.crc-nums b {
+  color: #fff;
+  font: 900 14px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.crc-c[data-v='win'] .crc-wr b { color: var(--win-text); }
+.crc-c[data-v='loss'] .crc-wr b { color: var(--lb-red-text); }
+.crc-c[data-v='few'] .crc-wr b,
+.crc-c[data-v='none'] .crc-wr b { color: #6d7078; }
+/* ============================================================
+   THE TABLE: the same cards as raised rows in one well; column heads sort
+   ============================================================ */
+.crc-tabwrap {
+  overflow-x: auto;
+  padding: 6px;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.crc-tab {
+  --win-text: #66cf98;
+  width: 100%;
+  min-width: 560px;
+  border-collapse: separate;
+  border-spacing: 0 3px;
+  font-variant-numeric: tabular-nums;
+}
+.crc-tab th {
+  padding: 8px 12px 6px;
+  color: #7d8088;
+  font: 700 9.5px/1 'Oxanium', sans-serif;
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.crc-tab th button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.crc-tab th button:hover,
+.crc-tab th[aria-sort='ascending'] button,
+.crc-tab th[aria-sort='descending'] button {
+  color: #fff;
+}
+.crc-tab th[aria-sort='ascending'] button::after,
+.crc-tab th[aria-sort='descending'] button::after {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 6px;
+  vertical-align: 1px;
+  border: 4px solid transparent;
+  border-top-color: var(--lb-red-text);
+  border-bottom: 0;
+}
+.crc-tab th[aria-sort='ascending'] button::after {
+  transform: rotate(180deg);
+}
+.crc-tab th button:focus-visible {
+  outline: 2px solid #e6e8ec;
+  outline-offset: 3px;
+}
+.crc-th-num,
+.crc-td-num {
+  text-align: right !important;
+}
+.crc-tab td {
+  padding: 6px 12px;
+  background: var(--lb-row);
+  color: #e6e8ec;
+  font: 600 13px/1 'Oxanium', sans-serif;
+  white-space: nowrap;
+}
+.crc-tab td:first-child {
+  border-radius: 4px 0 0 4px;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+.crc-tab td:last-child {
+  border-radius: 0 4px 4px 0;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+.crc-tab td:not(:first-child):not(:last-child) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+.crc-tab tbody tr {
+  transition: filter 0.15s ease;
+}
+.crc-tab tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.06);
+}
+.crc-td-n {
+  width: 44px;
+  color: #6d7078 !important;
+  font: 700 11px/1 'Orbitron Title', 'Oxanium', sans-serif !important;
+}
+.crc-tc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.crc-tc img {
+  flex: none;
+  width: 30px;
+  height: auto;
+}
+.crc-tc span {
+  display: grid;
+  gap: 4px;
+}
+.crc-tc b {
+  color: #fff;
+  font: 800 13px/1.1 'Orbitron Title', 'Oxanium', sans-serif;
+}
+.crc-tc small {
+  color: #7d8088;
+  font: 500 11px/1 'Sora', sans-serif;
+}
+.crc-tc:hover b {
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 3px;
+}
+.crc-tc:focus-visible {
+  outline: 2px solid #e6e8ec;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+/* the elixir drop, small (cr-decks.css .crd-cost's art) */
+.crc-drop {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  aspect-ratio: 24 / 30;
+  padding-top: 5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.4' cy='.62' r='.6'%3E%3Cstop offset='0' stop-color='%23ffb6f8'/%3E%3Cstop offset='.5' stop-color='%23d34ed8'/%3E%3Cstop offset='1' stop-color='%237a1c84'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M12 1.5S2.2 13.2 2.2 19.6a9.8 9.8 0 0 0 19.6 0C21.8 13.2 12 1.5 12 1.5z' fill='url(%23g)' stroke='%23240629' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
+  color: #fff;
+  font: 400 11px/1 'Luckiest Guy', 'Orbitron Title', sans-serif; /* cr-decks.css .crd-cost's number */
+  text-shadow: 0 0 1px #240629, 1px 1px 0 #240629, -1px 1px 0 #240629, 1px -1px 0 #240629, -1px -1px 0 #240629;
+}
+.crc-td-use {
+  font-weight: 700 !important;
+}
+.crc-td-wr {
+  color: #fff !important;
+  font: 900 13px/1 'Orbitron Title', 'Oxanium', sans-serif !important;
+}
+.crc-tab tr[data-v='win'] .crc-td-wr { color: var(--win-text) !important; }
+.crc-tab tr[data-v='loss'] .crc-td-wr { color: var(--lb-red-text) !important; }
+.crc-tab tr[data-v='few'] .crc-td-wr,
+.crc-tab tr[data-v='none'] .crc-td-wr { color: #6d7078 !important; }
+.crc-nil {
+  color: #4a4d54;
+}
+
+/* ============================================================
+   USAGE VS WIN RATE: a scatter in one well (the lobby's Win conditions graph: y axis + gridlines, recessive ink).
+   Each card = its own art in a 30px coin with a verdict ring. Split at 50% (brighter line) and the average card's usage
+   (dashed, labelled). Corner words name the four corners; the tooltip leads with the numbers.
+   ============================================================ */
+.crm {
+  --ph: 440px;
+  --win: #3a9d6a;
+  --win-text: #66cf98;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-rows: var(--ph) auto;
+  gap: 0 12px;
+  padding: 40px 28px 14px 14px;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.crm > .crc-fail {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  align-self: center;
+  box-shadow: none;
+  text-align: center;
+}
+.crm-y {
+  position: relative;
+}
+.crm-y span,
+.crm-x span {
+  position: absolute;
+  color: #6d7078;
+  font: 700 10px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.crm-y span {
+  right: 0;
+  transform: translateY(50%);
+}
+.crm-y .crm-unit {
+  top: -28px;
+  right: auto;
+  bottom: auto !important;
+  left: 0;
+  transform: none;
+}
+.crm-unit {
+  color: #8d9098 !important;
+  font-size: 8.5px !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.crm-x {
+  position: relative;
+  grid-column: 2;
+  height: 40px;
+}
+.crm-x span {
+  top: 10px;
+  transform: translateX(-50%);
+}
+.crm-x .crm-unit {
+  top: 28px;
+  right: 0;
+  left: auto !important;
+  transform: none;
+}
+.crm-plot {
+  position: relative;
+  min-width: 0;
+}
+.crm-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.crm-grid i {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.crm-grid i:first-child {
+  background: rgba(255, 255, 255, 0.18); /* the baseline */
+}
+.crm-grid i.is-50 {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.24);
+}
+.crm-grid i.is-x {
+  top: 0;
+  bottom: 0;
+  left: auto;
+  width: 1px;
+  height: auto;
+  background: rgba(255, 255, 255, 0.04);
+}
+.crm-grid i.is-x:first-of-type {
+  background: rgba(255, 255, 255, 0.18);
+}
+.crm-grid i.is-avg {
+  top: 0;
+  bottom: 0;
+  right: auto;
+  width: 0;
+  height: auto;
+  background: none;
+  border-left: 1px dashed rgba(255, 255, 255, 0.28);
+}
+.crm-grid i.is-avg span {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  transform: translateX(-50%);
+  color: #8d9098;
+  font: 700 8.5px/1 'Oxanium', sans-serif;
+  font-style: normal;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.crm-q {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.2);
+  font: 800 10px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.crm-q--tl { top: 10px; left: 12px; }
+.crm-q--tr { top: 10px; right: 12px; }
+.crm-q--bl { bottom: 12px; left: 12px; }
+.crm-q--br { bottom: 12px; right: 12px; }
+.crm-pt {
+  --ring: #2c2e35;
+  position: absolute;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  margin: 0 0 -15px -15px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: #1b1c21;
+  box-shadow: 0 0 0 2px var(--lb-well), 0 0 0 4px var(--ring), 0 3px 6px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: transform 0.16s var(--lb-ease), box-shadow 0.16s ease;
+}
+.crm-pt[data-v='win'] { --ring: var(--win); }
+.crm-pt[data-v='loss'] { --ring: var(--lb-red); }
+.crm-pt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  transform: scale(1.55);
+  pointer-events: none;
+}
+.crm-pt.is-hot,
+.crm-pt:focus-visible {
+  z-index: 3;
+  transform: scale(1.35);
+  box-shadow: 0 0 0 2px var(--lb-well), 0 0 0 4px #fff, 0 6px 14px rgba(0, 0, 0, 0.7);
+  outline: none;
+}
+.crm-plot:has(.is-hot) .crm-pt:not(.is-hot) {
+  opacity: 0.55;
+}
+.crm-tip {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  gap: 5px;
+  min-width: 150px;
+  margin: 0 0 22px 22px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--lb-r);
+  background: rgba(20, 21, 26, 0.97);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.crm-tip[hidden] {
+  display: none;
+}
+.crm-tip.is-left {
+  transform: translateX(-100%);
+  margin-left: -22px;
+}
+.crm-tip.is-down {
+  transform: translateY(100%);
+  margin-bottom: -22px;
+}
+.crm-tip.is-left.is-down {
+  transform: translate(-100%, 100%);
+}
+.crm-tip b {
+  margin-bottom: 2px;
+  color: #a3a5ab;
+  font: 700 10px/1.1 'Oxanium', sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.crm-tip span {
+  color: #8d9098;
+  font: 500 11.5px/1 'Sora', sans-serif;
+  white-space: nowrap;
+}
+.crm-tip strong {
+  color: #fff;
+  font: 900 13px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.crm-tip[data-v='win'] span:nth-of-type(1) strong { color: var(--win-text); }
+.crm-tip[data-v='loss'] span:nth-of-type(1) strong { color: var(--lb-red-text); }
+.crm-note {
+  margin: 10px 2px 0;
+  color: #7d8088;
+  font: 400 12px/1.5 'Sora', sans-serif;
+}
+
+/* ============================================================
+   THE CARD PANEL: a raised box over a dimmed page (phones: a sheet from the bottom). Head = usage rank, rarity line + name,
+   prev / position / next / close. Body = the big card (+ its forms) beside the numbers, how it's played, partners, decks.
+   ============================================================ */
+.crc-dlg {
+  width: min(900px, calc(100vw - 48px));
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 2px solid var(--lb-edge);
+  border-radius: var(--lb-r);
+  background: var(--lb-box);
+  box-shadow: var(--lb-shadow), 0 40px 80px -20px rgba(0, 0, 0, 0.9);
+  color: #eff2f5;
+  scrollbar-gutter: stable;
+}
+.crc-dlg[open] {
+  animation: crc-in 0.32s var(--lb-ease);
+}
+.crc-dlg::backdrop {
+  background: rgba(3, 3, 4, 0.74);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+@keyframes crc-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+}
+.crc-dlg-in {
+  padding: 16px 18px 20px;
+}
+.crc-p-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -16px -18px 0;
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--lb-box);
+}
+.crc-p-rank {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 6px;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+  color: #c9cbd0;
+  font: 900 15px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.crc-p-id {
+  flex: 1;
+  min-width: 0;
+}
+.crc-p-id small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8d9098;
+  font: 700 10px/1 'Oxanium', sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.crc-p-id h2 {
+  margin: 6px 0 0;
+  overflow: hidden;
+  color: #fff;
+  font: 900 24px/1.05 'Orbitron Title', 'Oxanium', sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 1px #000, 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000, 0 3px 0 #000;
+}
+.crc-p-nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.crc-p-nav svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.crc-p-nav .crd-edit {
+  cursor: pointer;
+}
+.crc-p-pos {
+  min-width: 58px;
+  color: #7d8088;
+  font: 700 11px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.crc-p-x {
+  margin-left: 6px;
+}
+.crc-p-body {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+  margin-top: 18px;
+}
+.crc-p-side {
+  position: sticky;
+  top: 74px;
+  display: grid;
+  gap: 10px;
+}
+.crc-p-art {
+  isolation: isolate;
+  position: relative;
+  padding: 20px 26px 14px;
+  border-radius: var(--lb-r);
+  background: radial-gradient(90% 65% at 50% 40%, var(--halo, rgba(194, 59, 59, 0.2)), transparent 72%), var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.crc-p-art[data-f='1'] { --halo: rgba(206, 66, 255, 0.3); }
+.crc-p-art[data-f='2'] { --halo: rgba(255, 186, 30, 0.26); }
+.crc-p-art img[data-r] { --rw: 2px; --gw: 10px; }
+.crc-p-art img[data-r][data-f] { --gw: 18px; }
+.crc-p-art img {
+  animation: crc-pop 0.35s var(--lb-ease);
+}
+@keyframes crc-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+.crc-p-art .crd-cost {
+  font-size: 22px;
+}
+.crc-p-forms {
+  display: flex;
+  gap: 6px;
+}
+.crc-p-forms .crd-st {
+  flex: 1;
+  justify-content: center;
+  padding: 0 8px;
+}
+.crc-p-main {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+/* the three numbers: raised tiles in one well, win rate first + coloured by its verdict */
+.crc-p-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.crc-p-stats > div {
+  padding: 12px 12px 11px;
+  border-radius: 4px;
+  background: var(--lb-row);
+  box-shadow: var(--lb-row-ring);
+}
+.crc-p-stats > .crc-p-wr[data-v='win'] { box-shadow: var(--lb-row-ring), inset 0 2px 0 var(--win); }
+.crc-p-stats > .crc-p-wr[data-v='loss'] { box-shadow: var(--lb-row-ring), inset 0 2px 0 var(--lb-red); }
+.crc-p-stats dt {
+  color: #8d8f95;
+  font: 700 9.5px/1 'Oxanium', sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.crc-p-stats dd {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+.crc-p-stats b {
+  color: #fff;
+  font: 900 24px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 0 #000;
+}
+.crc-p-wr[data-v='win'] b { color: var(--win-text); }
+.crc-p-wr[data-v='loss'] b { color: var(--loss-text); }
+.crc-p-stats small {
+  overflow: hidden;
+  color: #8d9098;
+  font: 400 11.5px/1.3 'Sora', sans-serif;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.crc-p-sec {
+  display: grid;
+  gap: 10px;
+}
+.crc-p-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  color: #f2f3f5;
+  font: 800 13px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.crc-p-h small {
+  color: #7d8088;
+  font: 400 11.5px/1 'Sora', sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.crc-p-none {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+  color: #a3a5ab;
+  font: 400 13px/1.55 'Sora', sans-serif;
+}
+/* how it's played: one stacked bar (normal grey, evolution purple, hero gold: the rarity frames' glows), 2px gaps */
+.crc-split {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  padding: 2px;
+  border-radius: 4px;
+  background: var(--lb-well);
+  box-shadow: inset 0 0 0 1px var(--lb-edge);
+}
+.crc-split i {
+  min-width: 3px;
+  border-radius: 2px;
+  background: #6a6d75;
+}
+.crc-split i[data-f='1'],
+.crc-split-key li[data-f='1']::before { background: #b85cf0; }
+.crc-split i[data-f='2'],
+.crc-split-key li[data-f='2']::before { background: #f0bf3a; }
+.crc-split-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crc-split-key li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 2px 10px;
+  padding-left: 14px;
+}
+.crc-split-key li::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 2px;
+  background: #6a6d75;
+}
+.crc-split-key img {
+  grid-row: 1 / 3;
+  width: 26px;
+  height: auto;
+}
+.crc-split-key img[data-r] { --rw: 1px; --gw: 3px; }
+.crc-split-key span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: #c9cbd0;
+  font: 600 12px/1 'Oxanium', sans-serif;
+}
+.crc-split-key b {
+  color: #fff;
+  font: 900 14px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.crc-split-key small {
+  color: #7d8088;
+  font: 400 11px/1 'Sora', sans-serif;
+}
+/* played most with: 8 cards in a mat, the share under each */
+.crc-mates {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 10px 10px 8px;
+  list-style: none;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.crc-mate {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.18s var(--lb-ease);
+}
+.crc-mate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: filter 0.18s ease;
+}
+.crc-mate img[data-r] { --rw: 1px; --gw: 4px; }
+.crc-mate b {
+  color: #c9cbd0;
+  font: 800 11px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.crc-mate:hover {
+  transform: translateY(-3px);
+}
+.crc-mate:hover img[data-r] { --lit: 1.14; }
+.crc-mate:focus-visible {
+  outline: 2px solid #e6e8ec;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+/* its top decks: compact deck boxes (the Crown decks look), the open card ringed in its hand */
+.crc-p-decks {
+  display: grid;
+  gap: 8px;
+}
+.crc-pd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'head head' 'hand foot';
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px;
+  border: 2px solid var(--lb-edge);
+  border-radius: var(--lb-r);
+  background: var(--lb-box2);
+  box-shadow: var(--lb-shadow);
+}
+.crc-pd[data-v='win'] { border-top-color: var(--win); }
+.crc-pd[data-v='loss'] { border-top-color: var(--lb-red); }
+.crc-pd header {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.crc-pd header div {
+  flex: 1;
+  min-width: 0;
+}
+.crc-pd h4 {
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font: 900 15px/1.1 'Orbitron Title', 'Oxanium', sans-serif;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.crc-pd p {
+  margin: 4px 0 0;
+  color: #8d9098;
+  font: 400 11.5px/1.2 'Sora', sans-serif;
+}
+.crc-pd-wr {
+  color: #fff;
+  font: 900 17px/1 'Orbitron Title', 'Oxanium', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.crc-pd[data-v='win'] .crc-pd-wr { color: var(--win-text); }
+.crc-pd[data-v='loss'] .crc-pd-wr { color: var(--loss-text); }
+.crc-pd-hand {
+  grid-area: hand;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: var(--lb-r);
+  background: var(--lb-well);
+  box-shadow: var(--lb-ring-well);
+}
+.crc-pd-hand button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.crc-pd-hand img {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0.78;
+  transition: opacity 0.15s ease, filter 0.18s ease;
+}
+.crc-pd-hand img[data-r] { --rw: 1px; --gw: 3px; }
+.crc-pd-hand button:hover img,
+.crc-pd-hand .is-me img {
+  opacity: 1;
+}
+.crc-pd-hand .is-me button {
+  box-shadow: 0 0 0 2px var(--lb-well), 0 0 0 4px var(--lb-red-text);
+}
+.crc-pd-hand button:focus-visible {
+  outline: 2px solid #e6e8ec;
+  outline-offset: 2px;
+}
+.crc-pd footer {
+  grid-area: foot;
+  display: grid;
+  gap: 6px;
+}
+.crc-pd .cr-key {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 10.5px;
+}
+.crc-pd-pen {
+  padding: 0 !important;
+}
+.crc-p-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.crc-p-keys .cr-key {
+  flex: 1 1 200px;
+  height: 44px;
+}
+.crc-pd .cr-key svg,
+.crc-p-keys .cr-key svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- WIDTHS ---- */
+@media (max-width: 970px) {
+  .crc-grid {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 8px;
+  }
+  .crc-c {
+    gap: 7px;
+    padding: 6px 6px 8px;
+  }
+  .crc-art {
+    padding: 8px 10px 4px;
+  }
+  .crc-c .crd-cost { font-size: 11px; }
+  .crc-name { font-size: 11px; }
+  .crc-nums b { font-size: 12px; }
+  .crc-nums small { font-size: 7.5px; letter-spacing: 0.08em; }
+  .crc-rank { display: none; }
+  .crc-opt { display: none; }
+  .crc-tab { min-width: 0; }
+  .crc-tab td,
+  .crc-tab th { padding-left: 8px; padding-right: 8px; }
+  .crc-tc { gap: 9px; }
+  .crc-tc img { width: 26px; }
+  .crc-tc b { font-size: 12px; white-space: normal; }
+
+  .crm { --ph: 320px; grid-template-columns: 34px minmax(0, 1fr); gap: 0 6px; padding: 36px 16px 10px 6px; }
+  .crm-pt { width: 24px; height: 24px; margin: 0 0 -12px -12px; }
+  .crm-y span, .crm-x span { font-size: 9px; }
+  .crm-q { font-size: 8px; letter-spacing: 0.1em; }
+
+  /* the panel = a sheet from the bottom, the card beside its name */
+  .crc-dlg {
+    width: 100%;
+    max-height: 90dvh;
+    margin: auto 0 0;
+    border-width: 2px 0 0;
+    border-radius: 14px 14px 0 0;
+    scrollbar-gutter: auto;
+  }
+  .crc-dlg[open] {
+    animation: crc-up 0.34s var(--lb-ease);
+    transition: transform 0.24s var(--lb-ease);
+  }
+  .crc-dlg.is-dragging {
+    transition: none;
+  }
+  @keyframes crc-up {
+    from { transform: translateY(40%); opacity: 0; }
+  }
+  .crc-dlg-in { padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .crc-p-head { top: 0; margin: -14px -14px 0; padding: 14px 14px 12px; gap: 10px; flex-wrap: wrap; }
+  .crc-p-head::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .crc-p-rank { min-width: 36px; height: 36px; font-size: 13px; }
+  .crc-p-id h2 { font-size: 19px; }
+  .crc-p-pos { display: none; }
+  .crc-p-nav .crd-edit { width: 34px; height: 34px; }
+  /* the card (+ its forms) on the left, the three numbers stacked beside it, everything else full width under them */
+  .crc-p-body { grid-template-columns: 112px minmax(0, 1fr); gap: 18px 12px; margin-top: 14px; }
+  .crc-p-side { position: static; gap: 8px; }
+  .crc-p-main { display: contents; }
+  .crc-p-main > * { grid-column: 1 / -1; }
+  .crc-p-main > .crc-p-stats { grid-column: 2; grid-row: 1; align-self: start; grid-template-columns: minmax(0, 1fr); }
+  .crc-p-art { padding: 12px 14px 8px; }
+  .crc-p-art .crd-cost { font-size: 14px; }
+  .crc-p-forms { flex-direction: column; gap: 4px; }
+  .crc-p-forms .crd-st { flex: none; height: 30px; }
+  .crc-p-stats dt { white-space: nowrap; }
+  .crc-p-stats > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 9px 10px; }
+  .crc-p-stats dd { justify-items: end; gap: 4px; margin: 0; text-align: right; }
+  .crc-p-stats b { font-size: 17px; }
+  .crc-p-stats small { font-size: 10.5px; white-space: normal; }
+  .crc-mates { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 10px; padding: 10px 14px 8px; }
+  .crc-pd { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'hand' 'foot'; }
+  .crc-pd footer { grid-template-columns: minmax(0, 1fr) 34px; }
+}
+@media (max-width: 520px) {
+  .crc-find .crd-find-top { flex-wrap: nowrap; }
+  .crc-find .crd-search { flex: 1 1 auto; }
+  .crc-vk span { display: none; }
+  .crc-th-n, .crc-td-n { display: none; } /* phones: the usage rank column goes so the win rate fits */
+  .crc-tab td, .crc-tab th { padding-left: 6px; padding-right: 6px; }
+  .crc-vk { padding: 0 10px; }
+  .crc-p-head .crc-p-id { order: 3; flex-basis: 100%; }
+  .crc-p-rank { order: 1; }
+  .crc-p-nav { order: 2; margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crc-c, .crc-vk, .crm-pt, .crc-mate, .crc-pd-hand img { transition: none; }
+  .crc-dlg[open], .crc-p-art img { animation: none; }
+}

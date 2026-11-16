@@ -33,7 +33,7 @@ One `game-nav.json` entry with 4 `groups`:
 | **Meta** | Decks | `/clash-royale/decks` | Every deck above the game floor (section 4). Sort by win rate / usage. Filter "has card" / "doesn't have card", kept in the address (`?with=hog-rider&without=…`). Each deck: 8 cards (evo slots marked), avg elixir, 4-card cycle, games, win rate, usage, **Copy to game** key | `cr-decks.json` |
 | | Cards | `/clash-royale/cards` | Grid of every card, filters rarity / elixir / type. A card opens a panel: usage, win rate, evo usage, best decks with it (links to `decks?with=`) | `cr-cards.json` + `cr-decks.json` |
 | | ~~Events~~ | — | **Dropped Oct 30 2026: the API has no events** (`/challenges` 404) | — |
-| **Players** | Leaderboard | `/clash-royale/players` | Path of Legends global top 100 + country picker (`.am-th` + `.am-pop`, like coc-stats.js `regionPicker`) + player / clan tag search | Worker, live |
+| **Players** | Leaderboard | `/clash-royale/leaderboard` (**built Nov 14 2026** from the crawl's `cr-top.json`, top 1,000; docs/clash-royale.md) | Path of Legends global top 100 + country picker (`.am-th` + `.am-pop`, like coc-stats.js `regionPicker`) + player / clan tag search | Worker, live |
 | | Clan + River Race | `/clash-royale/clan/<TAG>` | Clan card + members; **River Race**: each member's decks used today (out of 4) and fame, who hasn't played yet on top; the race log | Worker: `clans/{tag}`, `currentriverrace`, `riverracelog` |
 | **Tools** | Tools hub | `/clash-royale/tools` | Group page (CODM's Tools layout: banner + one card per tool) | game-nav.json |
 | | Deck builder | `/clash-royale/deck-builder` | Pick 8 cards (evo / hero slots), tower troop; avg elixir, 4-card cycle; "in our data" = this exact deck's games + win rate, else the closest meta decks; **Copy to game**; share = `?deck=<8 ids>&slots=…&tt=…`; "Load my deck" from a tag (`currentDeck`); saved decks in localStorage | `/cards` (via `cr-cards.json`), `cr-decks.json` |
@@ -63,7 +63,7 @@ what stop cross-day double counts); draws are dropped; a deck's tower = its most
 `supportCards[0]`. Outputs: `cr-decks.json` (`cards: [[id] | [id, 1 evo / 2 hero]]`,
 tower, games, wins, winRate, usage %), `cr-cards.json` (every card + tower troop:
 name, rarity, elixir, type, evo 0-3, icon file name, games, winRate, usage, evoGames,
-heroGames), `cr-top.json` (top 10 + their latest ranked deck).
+heroGames), `cr-top.json` (the top 1,000 + their latest ranked deck, form, climb; the Leaderboard page since Nov 14 2026).
 
 1. Path of Legends top 1,000 (global leaderboard, paged).
 2. Each player's battle log (~1,000 calls/day; lobby-stats.mjs already does 610).
