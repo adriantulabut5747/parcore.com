@@ -143,7 +143,7 @@ function buildSidebarFromJSON(data) {
   // TOP GAMES (the upcoming mobile games from sidebar.json go last; linked once they have a "link")
   data.games.concat(data.upcoming || []).forEach(game => {
     const a = document.createElement('a');
-    a.href = game.link || "#";
+    if (game.link) a.href = game.link;
     a.className = 'game';
     // activePrefix: the whole section ("/coc/" lights up on /coc/ and every
     // page under it), so new pages don't need adding to a list.
@@ -176,8 +176,9 @@ function buildSidebarFromJSON(data) {
 
   // TRIPLE A GAMES
   data.tripleA.forEach(game => {
+    // No page yet for these titles, so the row isn't a link until it has one.
     const a = document.createElement('a');
-    a.href = game.link || "#";
+    if (game.link) a.href = game.link;
     a.className = 'triple-a-game';
     a.innerHTML = `
     <img src="${game.icon}" class="sidebar-icon" alt="">
@@ -1460,124 +1461,6 @@ document.addEventListener('DOMContentLoaded', function () {
       if(moreOverlay.classList.contains('open')) showNav();
     }).observe(moreOverlay, {attributes:true, attributeFilter:['class']});
   }
-})();
-
-/* ============================================================
-   TOP BAR AUTO-HIDE ON SCROLL (app-style)
-   Same behavior as the BOTTOM NAV AUTO-HIDE block above, mirrored
-   for the primary .top-bar (hamburger · logo · search): scrolling
-   down hides it, scrolling up (or reaching the very top of the
-   page) brings it back. While it's hidden, .secondary-top-bar is
-   raised to top:0 to take its place, via the .stb-raised class
-   (see 11layout.css). Lives in this shared file for the same
-   reason as the bottom-nav block — .top-bar/.secondary-top-bar are
-   the same shared header markup on every hwr-*.html page.
-   ============================================================ */
-(function(){
-  const topBar = document.querySelector('.top-bar');
-  const secondaryBar = document.getElementById('secondary-top-bar');
-  const cocMain = document.querySelector('.coc-main');
-  // TEST SWITCH (Oct 21 2026): false = the phone top bar stays put on scroll,
-  // on every page. Set back to true to bring the auto-hide back.
-  const TOP_BAR_AUTO_HIDE = false;
-  if(!topBar || !TOP_BAR_AUTO_HIDE) return;
-
-  const DOWN_HIDE_THRESHOLD = 70; // px scrolled down before the bar hides
-  const UP_SHOW_THRESHOLD  = 55; // px scrolled up before the bar reappears
-  const TOP_REVEAL_ZONE     = 40; // always shown within this many px of the top
-
-  // Auto-hide is a mobile-only pattern (matches .bn-bar's own 970px
-  // display:flex breakpoint in /web-resources/ai-tools) — desktop keeps a
-  // permanently-docked top bar. Without this guard the bar was hiding
-  // on scroll at every width, including desktop, which is not how
-  // .top-bar.tb-hidden / .secondary-top-bar.stb-raised were meant to
-  // be used (they're the same app-style pattern as the bottom nav,
-  // which only ever renders on mobile in the first place — .top-bar
-  // has no such CSS display:none guard, so it needed its own check
-  // here). Checked fresh, not cached, so resizing/rotating mid-session
-  // behaves correctly.
-  function isMobileLayout(){
-    return window.matchMedia('(max-width: 970px)').matches;
-  }
-
-  function getScrollY(){
-    const winY = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-    const mainY = cocMain ? cocMain.scrollTop : 0;
-    return Math.max(winY, mainY);
-  }
-
-  let lastY = getScrollY();
-  let upAccum = 0;
-  let downAccum = 0;
-  let ticking = false;
-
-  function showTopBar(){
-    topBar.classList.remove('tb-hidden');
-    if(secondaryBar) secondaryBar.classList.remove('stb-raised');
-  }
-  function hideTopBar(){
-    topBar.classList.add('tb-hidden');
-    if(secondaryBar) secondaryBar.classList.add('stb-raised');
-  }
-
-  // Exposed for the same reason window.bnHideNav is above (e.g. so the
-  // search-overlay opener can force the bar back on screen if needed).
-  window.tbShowBar = showTopBar;
-  window.tbHideBar = hideTopBar;
-
-  // See the matching comment on modalScrollLocked() in the BOTTOM NAV
-  // block above — same phantom-scrollTop-reset problem, this time it
-  // was popping the top bar back open when it should have stayed
-  // hidden (e.g. tapping the info/Browse-Settings buttons in
-  // .stb-mobile-actions while scrolled down).
-  function modalScrollLocked(){
-    return document.documentElement.classList.contains('no-scroll') ||
-           document.body.classList.contains('search-modal-open') ||
-           document.body.classList.contains('stb-dd-scroll-locked') ||
-           document.body.classList.contains('sidebar-open');
-  }
-
-  function onScroll(){
-    if(!isMobileLayout()){ showTopBar(); ticking = false; return; }
-    if(modalScrollLocked()){ ticking = false; return; }
-    const currentY = getScrollY();
-    const delta = currentY - lastY;
-
-    if(currentY <= TOP_REVEAL_ZONE){
-      showTopBar();
-      upAccum = 0;
-      downAccum = 0;
-      lastY = currentY;
-      ticking = false;
-      return;
-    }
-
-    if(delta > 0){
-      downAccum += delta;
-      upAccum = 0;
-      if(downAccum > DOWN_HIDE_THRESHOLD) hideTopBar();
-    } else if(delta < 0){
-      upAccum += -delta;
-      downAccum = 0;
-      if(upAccum > UP_SHOW_THRESHOLD) showTopBar();
-    }
-
-    lastY = currentY;
-    ticking = false;
-  }
-
-  function requestTick(){
-    if(!ticking){
-      window.requestAnimationFrame(onScroll);
-      ticking = true;
-    }
-  }
-
-  window.addEventListener('scroll', requestTick, {passive:true});
-  if(cocMain) cocMain.addEventListener('scroll', requestTick, {passive:true});
-  window.addEventListener('resize', function(){
-    if(!isMobileLayout()) showTopBar();
-  });
 })();
 
 /* ============================================================

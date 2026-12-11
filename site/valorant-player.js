@@ -889,7 +889,7 @@
         messagingSenderId: '1058942511167',
         appId: '1:1058942511167:web:0c921d734162d881df708a',
       }));
-      return fs.addDoc(fs.collection(db, 'searches'), { name, tag, region, page: 'valorant-player', userAgent: navigator.userAgent, timestamp: fs.serverTimestamp() });
+      return fs.addDoc(fs.collection(db, 'searches'), { name, tag, region, page: 'valorant-player', timestamp: fs.serverTimestamp() });
     }).catch((err) => console.warn('Search log failed:', err)); // logging never blocks the page
   }
 })();
