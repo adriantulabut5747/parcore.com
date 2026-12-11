@@ -29,7 +29,6 @@
     const id = encodeURIComponent(name) + '-' + encodeURIComponent(tag);
     return ON_PAGES ? '/valorant/player/?id=' + id : '/valorant/player/' + id;
   };
-  window.vlPlayerHref = href;
 
   /* ---- ranks: 3 = Iron 1 ... 27 = Radiant (icons baked by the Ranks page) ---- */
   const RANKS = ['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Ascendant', 'Immortal'];
