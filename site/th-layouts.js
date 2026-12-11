@@ -815,7 +815,9 @@ function cocConfirm(title, text, okLabel) {
       // Like counts: one Firestore doc per page, named after the file
       // (layoutLikes/th18-layouts, layoutLikes/th18-army), keyed by each
       // card's data-layout-id -- so army and layout likes never mix.
-      initLayoutLikes('th' + page.th + (ARMY ? '-army' : '-layouts'), ARMY ? 'army' : 'base');
+      // Firebase comes from a CDN; if it didn't load (offline, blocked), skip the
+      // like counts but still wire up the CC popups and share buttons below.
+      if (window.firebase) initLayoutLikes('th' + page.th + (ARMY ? '-army' : '-layouts'), ARMY ? 'army' : 'base');
       if (!ARMY) initCcPopups();
       initCardShare(ARMY ? 'TH' + page.th + ' army comp on Parchrome' : 'TH' + page.th + ' base layout on Parchrome', showCard);
     })

@@ -270,15 +270,7 @@
   renderEventTimers();
   setInterval(renderEventTimers, 30000); // refresh every 30s
 
-  // View More / View Less toggle (mobile only — hidden via CSS on desktop)
-  const toggleBtn = document.getElementById('events-toggle-btn');
   const eventsCard = document.getElementById('events-section');
-  if (toggleBtn && eventsCard) {
-    toggleBtn.addEventListener('click', function () {
-      const expanded = eventsCard.classList.toggle('expanded');
-      toggleBtn.textContent = expanded ? 'View Less' : 'View More';
-    });
-  }
 
   // The band's loops (stars, embers, live dots) pause while it's off screen
   // (.is-off, coc-clan-clock.css): running, they keep phones busy every frame

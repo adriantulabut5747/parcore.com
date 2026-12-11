@@ -9,10 +9,9 @@ function cocPagePath(u) {
     .replace(/(.)\/$/, '$1');
 }
 
-// NOTE: sidebar logic (normalizePage, currentPage, buildSidebarFromJSON,
-// toggleSidebar, toggleTripleA, handleDesktopSidebar, etc.), top-bar
-// scrollToTop, help popup toggle, and the top-bar search modal now all
-// live in 11layout.js, which must be loaded before this file.
+// The sidebar, top-bar search, help popup and the More sheet's open/close
+// live in 11layout.js. Note the load order: CoC pages load this file as a
+// plain script and 11layout.js with defer, so this file runs first.
 
 // PAGE LOADER -- covers the page only until its frame is ready: the top
 // bar, the secondary top bar (its chips + the strip come from
@@ -214,142 +213,6 @@ function goToTH(url, btn) {
   );
 })();
 
-//copyclipboard ac clan box
-const ascendereTag = document.getElementById('ascendere-clan-tag');
-if (ascendereTag) {
-  ascendereTag.addEventListener('click', () => {
-    navigator.clipboard.writeText('#2GYPGPJP9').then(() => {
-      const msg = document.getElementById('copy-msg');
-      if (msg) {
-        msg.style.display = 'block';
-        setTimeout(() => {
-          msg.style.display = 'none';
-        }, 1500);
-      }
-    });
-  });
-}
-
-// Top-bar search modal (data load, shuffleArray,
-// renderHeroSearchCard, searchItems, openSearch/closeSearch/toggleSearch,
-// and the DOMContentLoaded init) moved to 11layout.js.
-
-// NOTE: the old pin/unpin IntersectionObserver behavior for
-// #second-layer-container (which made the TH switcher float and act
-// like a floating bottom/top nav) has been removed. It now behaves as a
-// normal static bar, same as /coc/.
-
-// ===================================================
-// BOTTOM NAV / DESKTOP SUB NAV / MORE MENU (shared)
-// ===================================================
-function bnLockScroll() {
-  document.documentElement.classList.add('no-scroll');
-  var cocMain = document.querySelector('.coc-main');
-  if (cocMain) cocMain.style.overflow = 'hidden';
-}
-function bnUnlockScroll() {
-  document.documentElement.classList.remove('no-scroll');
-  var cocMain = document.querySelector('.coc-main');
-  if (cocMain) cocMain.style.overflow = '';
-}
-function toggleMoreMenu() {
-  var overlay = document.getElementById('moreOverlay');
-  var wrap = document.getElementById('bnMoreWrap');
-  var isOpen = overlay.classList.contains('open');
-  if (isOpen) {
-    overlay.classList.remove('open');
-    if (wrap) wrap.classList.remove('open');
-    bnUnlockScroll();
-  } else {
-    overlay.classList.add('open');
-    if (wrap) wrap.classList.add('open');
-    bnLockScroll();
-  }
-}
-function closeMoreMenu(e) {
-  document.getElementById('moreOverlay').classList.remove('open');
-  var wrap = document.getElementById('bnMoreWrap');
-  if (wrap) wrap.classList.remove('open');
-  bnUnlockScroll();
-}
-document.getElementById('moreOverlay').addEventListener(
-  'touchmove',
-  function (e) {
-    if (!e.target.closest('.more-sheet')) e.preventDefault();
-  },
-  { passive: false },
-);
-
-// DRAG-TO-CLOSE: dragging the handle down past ~28% of the sheet's
-// height (or a fast flick) closes the sheet; otherwise it snaps back.
-(function initMoreSheetDrag() {
-  const sheet = document.querySelector('.more-sheet');
-  const handle = document.querySelector('.more-sheet-handle');
-  const overlay = document.getElementById('moreOverlay');
-  if (!sheet || !handle || !overlay) return;
-
-  let dragging = false;
-  let startY = 0;
-  let dragY = 0;
-  let sheetHeight = 0;
-  let lastY = 0;
-  let lastT = 0;
-  let velocity = 0;
-
-  function onPointerDown(e) {
-    dragging = true;
-    startY = e.clientY;
-    lastY = startY;
-    lastT = Date.now();
-    velocity = 0;
-    sheetHeight = sheet.getBoundingClientRect().height || 1;
-    sheet.classList.add('dragging');
-    if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId);
-  }
-
-  function onPointerMove(e) {
-    if (!dragging) return;
-    const now = Date.now();
-    const dt = now - lastT;
-    if (dt > 0) velocity = (e.clientY - lastY) / dt; // px per ms
-    lastY = e.clientY;
-    lastT = now;
-
-    dragY = Math.max(0, e.clientY - startY);
-    sheet.style.transform = `translateY(${dragY}px)`;
-    overlay.style.opacity = String(1 - Math.min(dragY / sheetHeight, 1) * 0.9);
-  }
-
-  function onPointerUp() {
-    if (!dragging) return;
-    dragging = false;
-    sheet.classList.remove('dragging');
-
-    const pastThreshold = dragY > sheetHeight * 0.28;
-    const fastFlick = velocity > 0.6; // flicked down quickly
-    overlay.style.opacity = '';
-
-    if (pastThreshold || fastFlick) {
-      // Remove 'open' now (inline transform still overrides visually),
-      // then clear the inline transform next frame so the CSS
-      // transition takes over and animates smoothly from the drag
-      // position down to fully closed, instead of jumping.
-      closeMoreMenu();
-      requestAnimationFrame(() => {
-        sheet.style.transform = '';
-      });
-    } else {
-      sheet.style.transform = '';
-    }
-    dragY = 0;
-  }
-
-  handle.addEventListener('pointerdown', onPointerDown);
-  handle.addEventListener('pointermove', onPointerMove);
-  handle.addEventListener('pointerup', onPointerUp);
-  handle.addEventListener('pointercancel', onPointerUp);
-})();
-
 // ===================================================
 // BOTTOM NAV AUTO-HIDE ON SCROLL (mobile, app-style)
 // Visible by default. Hides as soon as you scroll down.
@@ -434,9 +297,6 @@ document.getElementById('moreOverlay').addEventListener(
     }).observe(moreOverlay, { attributes: true, attributeFilter: ['class'] });
   }
 })();
-document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') closeMoreMenu();
-});
 
 // Highlight the active bottom-nav / desktop sub-nav / mobile "More" sheet item based on current page
 (function highlightActiveNavItems() {
@@ -643,65 +503,6 @@ window.addEventListener('popstate', () => {
    without loading this whole file (footer injection, lightbox and the
    page-specific handlers here are not wanted there). Pages that show
    event rows load <script src="/coc-events.js"></script>. */
-// ============================================================
-// SITE FOOTER (single source of truth for all pages)
-// To change the footer anywhere on the site, edit FOOTER_HTML
-// below only — every page that has <div id="site-footer-mount">
-// will pick up the change automatically.
-// ============================================================
-const FOOTER_HTML = `
-<footer class="pf-footer">
-
-  <div class="pf-footer-top">
-    <div class="pf-footer-brand">
-      <img src="/icons/parchrome-logo.svg" alt="Parchrome" class="pf-footer-logo">
-      <p class="pf-footer-tagline">Parchrome - all in one gaming portal, prioritizes quality over quantity</p>
-    </div>
-    <div class="pf-footer-social">
-      <a href="#" aria-label="TikTok">
-        <svg viewBox="0 0 24 24"><path d="M20 4a16 16 0 00-4-1l-.2.4a14 14 0 00-7.6 0L8 3A16 16 0 004 4C1 9 1 14 2 19a16 16 0 004.8 2.4l1-1.6a10 10 0 01-1.6-.8c.1 0 .2-.1.3-.2a12 12 0 0011 0c.1.1.2.1.3.2-.5.3-1 .6-1.6.8l1 1.6A16 16 0 0022 19c1-5 1-10-2-15zM9.5 15.5c-.9 0-1.5-.8-1.5-1.8s.7-1.8 1.5-1.8 1.6.8 1.5 1.8c0 1-.6 1.8-1.5 1.8zm5 0c-.9 0-1.5-.8-1.5-1.8s.7-1.8 1.5-1.8 1.6.8 1.5 1.8c0 1-.6 1.8-1.5 1.8z"/></svg>
-      </a>
-      <a href="https://discord.gg/rfntEJ5w" target="_blank" aria-label="Discord">
-        <svg viewBox="0 0 24 24"><path d="M2 6l10 7 10-7v12H2V6zm10 5L2 6h20l-10 5z"/></svg>
-      </a>
-      <a href="#" aria-label="X">
-        <svg viewBox="0 0 24 24"><path d="M3 3l7.5 9.6L3.4 21H6l5.8-6.6L16.5 21H21l-7.8-10L20.6 3H18l-5.3 6L8.5 3H3z"/></svg>
-      </a>
-    
-    </div>
-  </div>
-
-
-  </div>
-
-  <div class="pf-footer-divider"></div>
-
-  <div class="pf-footer-bottom">
-    <div class="pf-footer-legal">
-      <a href="#">Terms of Service</a>
-      <a href="#">Privacy Policy</a>
-      <a href="#">Copyright Claims</a>
-    </div>
-      <div class="pf-footer-divider"></div>
-
-    <div class="pf-footer-copyright">© 2025 Parchrome. All Rights Reserved.</div>
-  </div>
-  
-
-</footer>
-`;
-
-function renderSiteFooter() {
-  const mount = document.getElementById('site-footer-mount');
-  if (mount) mount.innerHTML = FOOTER_HTML;
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', renderSiteFooter);
-} else {
-  renderSiteFooter();
-}
-
 /* ===================================================================
    COC NAV LOADER — builds TH8-TH18 nav (dropdowns, more-sheet,
    bottom nav, first/second layer) from coc-nav-data.json.

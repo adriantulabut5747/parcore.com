@@ -150,7 +150,6 @@
       ddOverlay.classList.remove('open');
       stbUnlockScroll();
     }
-    window.closeStbInfoDropdown = closeDropdown;
 
     btn.addEventListener('click', function (e) {
       e.stopPropagation();

@@ -159,21 +159,6 @@ function buildSidebarFromJSON(data) {
       <span>${game.name}</span> `;
     gamesContainer.appendChild(a);});
 
-  // TRIPLE A HEADER
-  if (data.tripleAHeader) {
-    const headerEl = document.getElementById('triple-a-header');
-    if (headerEl) {
-      headerEl.innerHTML = `
-        <img src="${data.tripleAHeader.icon}" class="tripleimg" alt="">
-        ${data.tripleAHeader.name}
-        <span class="arrow">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M10 8l4 4-4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>`;
-    }
-  }
-
   // TRIPLE A GAMES
   data.tripleA.forEach(game => {
     // No page yet for these titles, so the row isn't a link until it has one.
@@ -602,15 +587,13 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 
 /* ============================================================
-   MORE SHEET OPEN / CLOSE (game sections)
-   Copied from thz-script.js (the CoC pages). Only runs on pages with
-   <body data-game-nav>: CoC and Web Resources still ship their
-   own copy of these functions, and two definitions would fight. Once one
-   of them adds data-game-nav and deletes its copy, it uses this one.
+   MORE SHEET OPEN / CLOSE (every page with #moreOverlay)
+   The CoC home page (/coc/) keeps its own copy, which also closes the
+   sheet on the phone's Back: it marks <body data-more-sheet="own">.
    Styles: "BOTTOM NAV + MORE SHEET (game sections)" in 11layout.css.
    ============================================================ */
 (function initGameMoreSheet() {
-  if (!document.body || !document.body.dataset.gameNav) return;
+  if (!document.body || document.body.dataset.moreSheet === 'own') return;
   const overlay = document.getElementById('moreOverlay');
   if (!overlay) return;
 
@@ -683,10 +666,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* MORE SHEET PULL-TO-CLOSE (every page, Oct 24 2026): pulling the sheet's list down once it is
    at the top drags the whole sheet, like app sheets (also mid-swipe: scroll up to the top and keep
-   going); same rule as the handle drag: past ~28% of its height or a fast flick closes it. NOT gated
-   on data-game-nav: CoC and Web Resources keep their own open/close copies, but all of
-   them have #moreOverlay > .more-sheet and a global closeMoreMenu() (the overlay's onclick), so this
-   one listener serves every page. Touch events, not pointer ones: a scroller cancels pointers. */
+   going); same rule as the handle drag: past ~28% of its height or a fast flick closes it. Runs on
+   every page, /coc/ included: they all have #moreOverlay > .more-sheet and a global
+   closeMoreMenu() (the overlay's onclick). Touch events, not pointer ones: a scroller cancels pointers. */
 (function initMorePull() {
   function init() {
     const overlay = document.getElementById('moreOverlay');
@@ -1366,14 +1348,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* ============================================================
    BOTTOM NAV AUTO-HIDE ON SCROLL (mobile, app-style)
-   Moved here from /web-resources/ai-tools's own inline script — this is general
-   layout behavior (the bn-bar/bottomNav + moreOverlay markup it
-   depends on are the same shared components on every hwr-*.html
-   page), so it belongs in the shared layout file rather than
-   duplicated or living on just one page. Safe to run as soon as this
-   script executes: it's loaded with `<script src="/11layout.js"
-   defer>`, so the DOM (including #bottomNav) is already fully parsed
-   by the time this runs, same as everything above it in this file.
+   Shared by every page with #bottomNav. Clash of Clans pages
+   (thz-script.js) and Minecraft pages (mc-java.js) run their own
+   watcher with their own distances; both are kept as they are for now.
+   This file loads with defer, so #bottomNav is already parsed here.
    ============================================================ */
 (function(){
   const bnBar = document.getElementById('bottomNav');
@@ -1461,102 +1439,6 @@ document.addEventListener('DOMContentLoaded', function () {
       if(moreOverlay.classList.contains('open')) showNav();
     }).observe(moreOverlay, {attributes:true, attributeFilter:['class']});
   }
-})();
-
-/* ============================================================
-   MORE-SHEET ACCORDION (Clash of Clans pages)
-
-   Mirrors what hwr does in its own More sheet: each section collapses,
-   and the one matching the page you're on is open when the sheet opens
-   (see renderCategoryNav()'s `isCurrent ? ' open' : ''` in hwr-js.js).
-
-   Lives here rather than in thz-script.js because /coc/ does not
-   load thz-script.js but both pages do load this file -- one copy covers
-   both. Pages with no .more-acc markup (every hwr page) exit immediately.
-   ============================================================ */
-function toggleMoreAcc(btn){
-  var acc = btn.closest('.more-acc');
-  if(!acc) return;
-  var open = acc.classList.toggle('open');
-  btn.setAttribute('aria-expanded', String(open));
-}
-window.toggleMoreAcc = toggleMoreAcc;
-
-/* Rows in the Town Halls columns read "TH18" on their own, which is
-   ambiguous once the two lists sit side by side -- the same "TH18" appears
-   in both. Suffix each row with its column's kind so it reads "TH18 Layouts"
-   / "TH18 Armies" and every row says where it goes on its own.
-
-   Done here rather than in the markup because the two pages build these rows
-   differently: th18-layouts gets them injected at runtime by thz-script.js,
-   coc-home has them hardcoded. This runs after both (11layout.js is deferred,
-   so it executes after thz-script.js, which is not) and covers either.
-   Idempotent -- re-running will not double up the suffix. */
-(function labelMoreSheetRows(){
-  var cols = document.querySelectorAll('.th-cols .th-col');
-  if(!cols.length) return;
-
-  function apply(){
-    cols.forEach(function(col){
-      var head = col.querySelector('.th-col-head');
-      var kind = head ? head.textContent.trim() : '';
-      if(!kind) return;
-      // Direct child only -- the .th-kind element added below is itself a
-      // span, and a nested match would re-label the suffix on every re-run.
-      col.querySelectorAll('.th-mini > span').forEach(function(span){
-        if(span.querySelector('.th-kind')) return;   // already labelled
-        var txt = span.textContent.trim();
-        if(!txt) return;
-        // Two nodes rather than one string, so CSS can weight the town-hall
-        // number and mute the kind independently.
-        span.textContent = txt;
-        var k = document.createElement('span');
-        k.className = 'th-kind';
-        // Leading space is part of the text, not just a CSS margin -- otherwise
-        // screen readers and copy-paste both get "TH18Layouts".
-        k.textContent = ' ' + kind;
-        span.appendChild(k);
-      });
-    });
-  }
-
-  apply();
-
-  // On coc-home the rows are already in the markup, so the pass above is all
-  // it takes. On th18-layouts thz-script.js builds them from a fetch of
-  // coc-nav-data.json, which resolves AFTER this deferred file has run -- so
-  // that first pass sees empty columns. Watch for the rows arriving and label
-  // them then. apply() is idempotent, so re-running costs nothing.
-  var host = document.querySelector('.th-cols');
-  if(host && window.MutationObserver){
-    new MutationObserver(apply).observe(host, { childList: true, subtree: true });
-  }
-})();
-
-(function initMoreAccordion(){
-  var accs = document.querySelectorAll('.more-acc');
-  if(!accs.length) return;
-
-  // Layouts and Armies are one merged "townhalls" section now, so the
-  // layouts pages, the army pages and the coc-home hub all open it --
-  // only the coctools-* guide pages differ.
-  var page = cocPagePath(location.pathname);
-  var current = page.indexOf('/coc/tools') === 0 && !/army-maker|damage-calculator/.test(page) ? 'guides' : 'townhalls';
-
-  accs.forEach(function(acc){
-    var key = acc.getAttribute('data-acc');
-    // Guides has no collapse feature any more -- it's a plain static
-    // section, always expanded, so it's excluded from the open/close logic
-    // below entirely.
-    if(key === 'guides'){
-      acc.classList.add('open');
-      return;
-    }
-    var isCurrent = key === current;
-    acc.classList.toggle('open', isCurrent);
-    var btn = acc.querySelector('.more-acc-toggle');
-    if(btn) btn.setAttribute('aria-expanded', String(isCurrent));
-  });
 })();
 
 /* ============================================================
@@ -1729,18 +1611,11 @@ window.toggleMoreAcc = toggleMoreAcc;
     });
 })();
 
-/* More-sheet row dropdowns. Moved here from hwr-js.js: every page that
-   builds the sheet the shared way calls this from its rows. */
-function toggleThMiniDropdown(btn) {
-  var wrap = btn.closest('.th-mini-wrap');
-  if (wrap) wrap.classList.toggle('open');
-}
-window.toggleThMiniDropdown = toggleThMiniDropdown;
 
 /* =======================================================================
    HUB MENUS -- shared engine (Oct 2026; was coc-hub-menus.js only).
    Hovering a top-bar menu link opens a list under it; a row with children
-   opens a second list beside it (Web Resources: category -> its sections).
+   opens a second list beside it (a category -> its sections).
    Each section passes its own data:
      window.stbHubMenus(hubScroll, {
        lists:  { key: [row, ...] },       // rows: { href, name, sub, icon (img
