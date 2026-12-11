@@ -159,6 +159,21 @@ function buildSidebarFromJSON(data) {
       <span>${game.name}</span> `;
     gamesContainer.appendChild(a);});
 
+  // TRIPLE A HEADER (Clash of Clans pages leave the header empty and get it from sidebar.json)
+  if (data.tripleAHeader) {
+    const headerEl = document.getElementById('triple-a-header');
+    if (headerEl) {
+      headerEl.innerHTML = `
+        <img src="${data.tripleAHeader.icon}" class="tripleimg" alt="">
+        ${data.tripleAHeader.name}
+        <span class="arrow">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 8l4 4-4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>`;
+    }
+  }
+
   // TRIPLE A GAMES
   data.tripleA.forEach(game => {
     // No page yet for these titles, so the row isn't a link until it has one.
