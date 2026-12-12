@@ -49,8 +49,6 @@
     .then(function (data) {
       var list = data.shaders;
       var tags = data.tags;
-      var hero = document.getElementById('shHeroCount');
-      if (hero) hero.textContent = list.length;
       grid.innerHTML = list.map(function (p, i) { return card(p, tags, i); }).join('');
       var cards = Array.prototype.slice.call(grid.children);
 

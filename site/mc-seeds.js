@@ -139,8 +139,6 @@
     .then(function (data) {
       var seeds = data.seeds;
       var tags = data.tags;
-      var heroCount = document.getElementById('seedHeroCount');
-      if (heroCount) heroCount.textContent = seeds.length;
 
       icons = data.tagIcons || {};
       renderFeature(seeds.filter(function (s) { return s.id === data.featured; })[0] || seeds[0], tags);

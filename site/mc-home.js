@@ -521,52 +521,6 @@
   })();
 })();
 
-/* ---- Reference desk (#mc-refs): hover or pick a chart to read it whole in
-   the preview; the preview and "Full size" open the shared lightbox, which
-   pages through all 14 (mcHomeOpenPalette in mc-java.js). Phones have no
-   preview: an item opens the lightbox straight away. */
-(function () {
-  var list = document.querySelector('.mch-ref-list');
-  if (!list) return;
-  var items = Array.prototype.slice.call(list.querySelectorAll('.mch-ref-item'));
-  var img = document.getElementById('refImg');
-  var stage = document.getElementById('refOpen');
-  var link = document.getElementById('refLink');
-  var phone = window.matchMedia('(max-width: 970px)');
-  var on = items[0];
-
-  function pick(item) {
-    if (item === on) return;
-    on.classList.remove('is-on');
-    on.setAttribute('aria-pressed', 'false');
-    on = item;
-    item.classList.add('is-on');
-    item.setAttribute('aria-pressed', 'true');
-    var name = item.querySelector('.pal-card-label').textContent;
-    img.src = item.getAttribute('data-full');
-    img.alt = name;
-    stage.setAttribute('aria-label', 'Open ' + name + ' full size');
-    document.getElementById('refName').textContent = name;
-    document.getElementById('refDesc').textContent = item.getAttribute('data-desc');
-    document.getElementById('refGroup').textContent = item.getAttribute('data-group');
-    var url = item.getAttribute('data-link');
-    link.hidden = !url;
-    if (url) link.href = url;
-  }
-  function open() {
-    if (typeof window.openPalette === 'function') window.openPalette(on);
-  }
-  items.forEach(function (item) {
-    item.addEventListener('mouseenter', function () { if (!phone.matches) pick(item); });
-    item.addEventListener('click', function () {
-      pick(item);
-      if (phone.matches) open();
-    });
-  });
-  stage.addEventListener('click', open);
-  document.getElementById('refZoom').addEventListener('click', open);
-})();
-
 // ---- Minecraft pages: on phones "From Mojang" leaves the hero for the page end ----
 // so the content is on the first screen. Moved, not copied: mc-java.js fills it by id.
 (function () {

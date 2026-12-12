@@ -37,8 +37,6 @@
     })
     .then(function (data) {
       var packs = data.packs;
-      var hero = document.getElementById('packHeroCount');
-      if (hero) hero.textContent = packs.length;
 
       var cats = data.categories.filter(function (c) {
         return packs.some(function (p) { return p.cat === c.key; });

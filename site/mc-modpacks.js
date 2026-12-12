@@ -52,8 +52,6 @@
       var packs = data.modpacks || data.datapacks;
       var tags = data.tags;
       var noun = data.noun || 'modpacks';
-      var hero = document.getElementById('mpHeroCount');
-      if (hero) hero.textContent = packs.length;
 
       grid.innerHTML = packs.map(function (p, i) { return card(p, tags, i); }).join('');
       if (data.mods) fill('singleGrid', data.mods.map(function (p, i) { return card(p, tags, i); }).join(''));

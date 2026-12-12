@@ -19,8 +19,7 @@
    class names still carry th18's "t18-" prefix; they're shared now.
    ======================================================================= */
 
-.cc-section,
-.clan-card{
+.cc-section{
   /* Button + tag tokens. Same values as /coc/town-hall-18/layouts's :root ghost /
      keycap tokens (which came from coc-home's .ch-btn-ghost), scoped here
      so this file doesn't depend on the page defining them. */
@@ -38,7 +37,7 @@
   --cc-faint:#6d7178;
 }
 @media (max-width:970px){
-  .cc-section, .clan-card{ --cc-ghost-font-size:10.5px; }
+  .cc-section{ --cc-ghost-font-size:10.5px; }
 }
 
 /* ---- Live events ------------------------------------------------------
@@ -164,182 +163,27 @@
    material with a red glow on the right, a drifting starfield behind it,
    and a character standing on the card's bottom edge whose head pokes
    out of the top (desktop). The Join button shows the tag it copies. */
-.clan-card{
-  position:relative;
-  isolation:isolate;                   /* keeps the star layer behind the card's content */
-  display:grid;
-  grid-template-columns:minmax(0, 1fr) 200px;
-  border-radius:0;
-  background:
-    radial-gradient(50% 85% at 82% 78%, rgba(194,59,59,0.16) 0%, rgba(194,59,59,0) 72%),
-    var(--cc-surface);
-  border:1px solid rgba(255, 255, 255, 0.08);
-  overflow:visible;                    /* let the character stick out of the top edge */
-}
-.clan-body{
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  gap:18px;
-  padding:28px 30px;
-}
-.clan-title{
-  margin:0;
-  font-family:'Orbitron Title', sans-serif;
-  font-size:calc(20px + 2px);
-  font-weight: 900;
-  letter-spacing:-0.2px;
-  text-transform:uppercase;
-  color:#f1f2f4;
-}
-.clan-title em{
-  font-family:'Orbitron Title', sans-serif; font-weight: 900;  /* set again: the pages' * rule puts Oxanium on every element */
-  color:#fff;
-}
 
 /* Ascendere logo tile, left of the buttons (desktop only). It stretches
    to the buttons' height: a square beside the one-row buttons. */
-.clan-actions{ display:flex; align-items:stretch; gap:10px; min-width:0; }
-.clan-logo{
-  flex-shrink:0;
-  width:36px;                          /* = the buttons' height: a square */
-  display:grid; place-items:center;
-  border-radius:0;
-  background:#141519;
-  border:1px solid rgba(255, 255, 255, 0.06);
-}
-.clan-logo img{ width:24px; height:24px; object-fit:contain; }
 
 /* The two buttons: keycap pills with an icon box baked into ::before.
    line-height is pinned because one is a <button> and one an <a>. */
-.clan-action-row{ display:flex; flex-wrap:wrap; gap:10px; margin:0; min-width:0; }
-.clan-card .download-btn{
-  position:relative;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  flex:0 0 auto;
-  text-align:center;
-  margin:0;
-  padding:12px 21px 12px 47px;
-  border:0;
-  border-radius:0;
-  overflow:hidden;
-  background:var(--cc-key-face);
-  box-shadow:var(--cc-key-edge);
-  color:var(--text-main);
-  font-family:'Sora', sans-serif;
-  font-size:var(--cc-ghost-font-size);
-  font-weight:var(--cc-ghost-font-weight);
-  line-height:1;
-  letter-spacing:0.6px;
-  text-transform:uppercase;
-  text-decoration:none;
-  white-space:nowrap;
-  cursor:pointer;
-  transition:background .15s ease, color .15s ease, transform .1s ease, box-shadow .1s ease;
-}
-.clan-card .download-btn::before{
-  content:"";
-  position:absolute;
-  left:3px; top:3px; bottom:3px;
-  width:32px;
-  border-radius:0;
-}
-.clan-card .download-btn:hover{ background:var(--cc-key-face-hover); color:var(--text-main); box-shadow:var(--cc-key-edge); filter:none; transform:none; }
-.clan-card .download-btn:active{ box-shadow:var(--cc-key-pressed); filter:none; transform:translateY(3px); }
-.clan-card .download-btn.copied{ color:#8fe0ac; }
-.clan-card .download-btn:focus-visible{ outline:2px solid rgba(255,255,255,0.35); outline-offset:2px; }
 /* "Join Our Clan": a copy icon (Lucide "copy"), a green check after a copy.
    "Join Global Chat": Material Symbols' "public" globe. */
-.clan-card .download-btn.icon-copy::before{
-  background: rgba(255,255,255,0.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e9e9ec' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E") no-repeat center / 13px 13px;
-}
-.clan-card .download-btn.icon-copy.copied::before{
-  background: rgba(143,224,172,0.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238fe0ac' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") no-repeat center / 14px 14px;
-}
-.clan-card .download-btn.icon-globe::before{
-  background: rgba(255,255,255,0.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e9e9ec'%3E%3Cpath d='M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A9.987 9.987 0 015.08 16zm2.95-8H5.08c.96-1.65 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a10.03 10.03 0 01-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z'/%3E%3C/svg%3E") no-repeat center / 13px 13px;
-}
 /* the tag the Join button copies, muted after its label; green with it on copy */
-.clan-btn-tag{ margin-left:6px; color:#8b9099; letter-spacing:0.4px; }
-.download-btn.copied .clan-btn-tag{ color:inherit; }
 /* "Clan tag copied" for screen readers only */
-.t18-vh{
-  position:absolute; width:1px; height:1px; margin:-1px; padding:0;
-  overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0;
-}
 
 /* The character stands on the card's bottom edge and is 46px taller than
    the card, so its head and shoulders pop out above the top edge -- by
    the same amount whether the stats row is showing (taller card) or not. */
-.clan-art{ position:relative; pointer-events:none; }
-.clan-art img{
-  position:absolute;
-  right:40px;
-  bottom:0;
-  height:calc(100% + 46px);
-  width:auto;
-  filter:drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
-}
 
 /* Live stats: four small tiles (members, level, war record, win streak). */
 .clan-stats{ display:flex; flex-wrap:wrap; gap:10px; margin:0; }
-.clan-stats[hidden], .clan-stat[hidden]{ display:none; }
-.clan-stat{
-  min-width:104px;
-  padding:10px 14px 11px;
-  border-radius:0;
-  background:#141519;
-  border:1px solid rgba(255, 255, 255, 0.06);
-}
-.clan-stat dt{
-  margin:0 0 7px;
-  font-family:'Sora', sans-serif;
-  font-size:9.5px; font-weight:700; line-height:1;
-  letter-spacing:1.3px; text-transform:uppercase;
-  color:#8b9099;
-}
-.clan-stat dd{
-  margin:0;
-  font-family:'Oxanium', sans-serif;
-  font-size:19px; font-weight:800; line-height:1;
-  font-variant-numeric:tabular-nums;
-  color:#f1f2f4;
-}
-.clan-stat dd small{ margin-left:2px; font-size:11px; font-weight:700; color:#8b9099; }
+.clan-stats[hidden]{ display:none; }
 
 /* Last 10 wars: small squares, newest on the left -- W green, D grey,
    L red -- then "Updated ..." on its own line under them. */
-.clan-form{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
-.clan-form[hidden]{ display:none; }
-.clan-form-label{
-  font-family:'Sora', sans-serif;
-  font-size:9.5px; font-weight:700; line-height:1;
-  letter-spacing:1.3px; text-transform:uppercase;
-  color:#8b9099;
-}
-.clan-wars{ display:flex; gap:5px; margin:0; padding:0; list-style:none; }
-.clan-wars li{
-  width:24px; height:24px;
-  display:grid; place-items:center;
-  border-radius:0;
-  border:1px solid rgba(255, 255, 255, 0.08);
-  background:rgba(255, 255, 255, 0.04);
-  font-family:'Sora', sans-serif;
-  font-size:10.5px; font-weight:800; line-height:1;
-  color:#a9aeb6;
-}
-.clan-wars li.is-W{ color:#8fe0ac; background:rgba(143, 224, 172, 0.10); border-color:rgba(143, 224, 172, 0.25); }
-.clan-wars li.is-L{ color:#ff8a80; background:rgba(224, 99, 99, 0.12); border-color:rgba(224, 99, 99, 0.3); }
-.clan-updated{
-  flex-basis:100%;
-  margin-top:2px;
-  font-family:'Sora', sans-serif;
-  font-size:11.5px;
-  color:#6d7178;
-}
-.clan-updated-sep{ margin:0 7px; color:#4a4d53; }
 
 /* Starfield: a sparse scatter of tiny points, mostly warm white with a
    few faint red ones, kept to the RIGHT side (x 66-98%) over the red glow
@@ -348,7 +192,6 @@
    scrolled up one tile per 60s, so the stars drift upward (~4px/s) in a
    seamless loop while the opacity twinkle breathes on top.
    /coc/town-hall-18/layouts's red live band (.t18-band) uses the same stars. */
-.clan-card::before,
 .t18-band::before{
   content:"";
   position:absolute; inset:0; z-index:-1;
@@ -387,29 +230,18 @@
 @keyframes cc-drift{ from{ background-position:0 0; } to{ background-position:0 -240px; } }
 
 @media (max-width:970px){
-  .clan-card{ grid-template-columns:minmax(0, 1fr) 96px; }
-  .clan-body{ padding:16px; gap:14px; }
   /* phones: the character stays fully inside the (taller, stacked) card --
      a 3px poke-out just looked like a mistake */
-  .clan-art img{ right:8px; height:132px; width:auto; }
   .clan-stats{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }   /* 4 tiles: 2 x 2 */
-  .clan-form-label{ flex-basis:100%; }
-  .clan-wars{ flex-wrap:wrap; }
-  .clan-wars li{ width:22px; height:22px; }
-  .clan-stat{ min-width:0; padding:9px 10px 10px; }
-  .clan-stat dd{ font-size:16px; }
   /* The two buttons sit side by side in the SAME two columns (and 8px gap)
      as the stat tiles below, so buttons and tiles read as one grid. The
      logo tile would push them out of line, so it's desktop-only; labels
      shorten to "Join Clan" / "Global Chat" and the tag text hides (the
      button still copies it, and still says "Copied"). Labels sit right
      after their icon: centred ones drifted away from it. */
-  .clan-card .clan-action-row{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; flex:1 1 auto; }
-  .clan-logo, .clan-sm-hide, .clan-card .clan-btn-tag{ display:none; }
-  .clan-card .clan-action-row .download-btn{ width:100%; padding:11px 10px 11px 43px; justify-content:flex-start; text-align:left; }
   /* Starfield on phones: th18's hero starfield mirrored to the right
      (x -> 100-x), so the two cards match there. */
-  .clan-card::before, .t18-band::before{
+  .t18-band::before{
     background:
       radial-gradient(1.5px 1.5px at 94% 22%, rgba(255,244,228,.75), transparent),
       radial-gradient(1px 1px at 87% 74%, rgba(255,244,228,.55), transparent),
@@ -428,10 +260,6 @@
   }
 }
 /* On a narrow phone the art would squeeze the text and buttons -- drop it. */
-@media (max-width:460px){
-  .clan-card{ grid-template-columns:minmax(0, 1fr); }
-  .clan-art{ display:none; }
-}
 
 /* ---- FAQ (under the clan card) ----------------------------------------
    The CoC lobby look (Oct 2026), shared by /coc/, the tool pages and every
@@ -509,7 +337,8 @@
 }
 
 @media (prefers-reduced-motion: reduce){
-  .cc-label::before, .clan-card::before, .t18-band::before{ animation:none; }
+  .cc-label::before,
+.t18-band::before{ animation:none; }
   .t18-tag{ transition:none; }
   .t18-faq-item, .t18-faq-item summary::before, .t18-faq-item summary::after{ transition:none; }
 }

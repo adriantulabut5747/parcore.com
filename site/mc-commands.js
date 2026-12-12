@@ -45,8 +45,6 @@
       }
       if (!groupsBox) return;
 
-      var hero = document.getElementById('cmdHeroCount');
-      if (hero) hero.textContent = list.length;
       var cats = data.categories.filter(function (c) {
         return list.some(function (x) { return x.cat === c.key; });
       });
